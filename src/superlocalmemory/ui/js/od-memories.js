@@ -489,15 +489,17 @@
       }catch(e){btn.textContent='未找到对应原文，请同步本机记录';}
     };
     const ready = loadProfiles();
-    picker.openIndependent = async key => {
+    picker.openIndependent = async (key, source = 'Antigravity') => {
       await ready;
       if(!picker.isConnected)return;
       _switchTab(id,'chats');
-      await changeView(true,false,'Antigravity');
-      const item=items.find(i=>i.chat.key===key && i.chat.source==='Antigravity');
-      if(!item || !loose)return;
+      const isClaude = source==='Claude Code';
+      await changeView(!isClaude,isClaude,source);
+      const item=items.find(i=>i.chat.key===key && i.chat.source===source);
+      if(!item || !(isClaude ? sidebar : loose))return;
+      note.textContent=source+' · '+item.chat.title+'　（仅查看原文，当前记忆项目未切换）';
       item.details.open=true;
-      item.details.scrollIntoView({block:'nearest'});
+      item.details.scrollIntoView({block:'start'});
     };
     ready.then(()=>update(false));
   }

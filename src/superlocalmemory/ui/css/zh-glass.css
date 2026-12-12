@@ -120,3 +120,12 @@ html[data-theme=dark] .pg-pop {background:rgba(23,30,53,.86)}
 .pg-row[aria-selected=true] {color:var(--iris); font-weight:600; background:var(--field); box-shadow:var(--lift)}
 .pg-row[aria-selected=true]:after {content:"✓"; margin-left:auto}
 .pg-empty {padding:20px; text-align:center; color:var(--soft-ink)}
+.pg-row.pg-folder {color:var(--soft-ink); font-size:13px; font-weight:650; margin-top:9px; padding:5px 9px; border-top:1px solid var(--line); border-radius:8px}
+.pg-row.pg-chat {margin:1px 0 1px calc(20px * var(--level)); padding:7px 10px}
+.pg-caption {min-width:0; overflow-wrap:anywhere}
+.pg-chat .pg-caption {display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pg-chat .pg-path {display:block; font-size:11px; font-weight:400; opacity:.85; margin-top:2px; text-overflow:ellipsis; overflow:hidden}
+.pg-caret {min-width:24px; text-align:center; font-size:17px; line-height:20px; color:var(--soft-ink); border-radius:7px; flex-shrink:0}
+.pg-caret:hover {background:var(--tint); color:var(--iris)}
+.pg-row[aria-disabled=true] {cursor:help; color:var(--soft-ink)}
+.pg-list:has(.pg-row:hover) .pg-active:not(:hover,[aria-selected=true]) {background:transparent}

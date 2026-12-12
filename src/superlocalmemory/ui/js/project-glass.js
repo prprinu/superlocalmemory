@@ -9,12 +9,12 @@
     return el;
   };
 
-  async function openThread(key) {
+  async function openThread(key,source) {
     if (!document.querySelector('#memories-pane.active'))
       document.querySelector('.nav-link[data-tab="memories-pane"]')?.click();
     const picker = document.getElementById('project-picker');
     if (!picker?.openIndependent) return;
-    await picker.openIndependent(key);
+    await picker.openIndependent(key,source);
   }
 
   function show(select, button) {
@@ -47,11 +47,46 @@
     };
     const rect = button.getBoundingClientRect();
     const above = rect.top > innerHeight - rect.bottom;
-    panel.style.width = Math.min(innerWidth-20, Math.max(318,rect.width))+'px';
+    panel.style.width = Math.min(innerWidth-20, Math.max(376,rect.width))+'px';
     panel.style.left = Math.max(10,Math.min(rect.left,innerWidth-panel.offsetWidth-10))+'px';
     panel.style[above?'bottom':'top'] = (above?innerHeight-rect.top:rect.bottom)+7+'px';
-    panel.style.maxHeight = Math.min(510,(above?rect.top:innerHeight-rect.bottom)-18)+'px';
-    let threads = [], rows = [], current = -1;
+    panel.style.maxHeight = Math.min(620,(above?rect.top:innerHeight-rect.bottom)-18)+'px';
+    let threads = [], folders = [], rows = [], current = -1;
+    const collapsed = new Set(['directories']);
+    function claudeRows(options,query) {
+      const output = [];
+      const match = text => text.toLowerCase().includes(query);
+      const all = !query || match('Claude Code');
+      for (const folder of folders) {
+        const id = 'folder:'+folder.name;
+        const tree = [], stack = [];
+        for (const item of folder.items) {
+          stack.length = item.depth;
+          const entry = {...item,children:[]};
+          (stack[item.depth-1]?.children || tree).push(entry);
+          stack.push(entry);
+        }
+        function branch(entry,include) {
+          const found = include || match(entry.title+' '+(entry.projectLabel||''));
+          const children = entry.children.flatMap(child=>branch(child,found));
+          if (!found && !children.length) return [];
+          const fold = entry.children.length ? entry.key : null;
+          return [{...entry,fold}, ...(!query && collapsed.has(fold) ? [] : children)];
+        }
+        const results = tree.flatMap(item=>branch(item,all || match(folder.name)));
+        if (!results.length) continue;
+        output.push({title:folder.name,fold:id,heading:true});
+        if (query || !collapsed.has(id)) output.push(...results);
+      }
+      const dirs = options.filter(r=>!r.option.dataset.view && (all || match(r.title)));
+      if (dirs.length) {
+        output.push({title:'按工作目录切换',fold:'directories',heading:true});
+        if (query || !collapsed.has('directories')) output.push(...dirs);
+      }
+      const shortcut = options.find(r=>r.option.dataset.view==='claude');
+      if (shortcut && all) output.push(shortcut);
+      return output;
+    }
     function highlight(index) {
       rows[current]?.classList.remove('pg-active');
       current = index;
@@ -73,25 +108,58 @@
       ]);
       const names = ['Codex','Claude Code','Antigravity','多个客户端','其他项目','系统'];
       for (const name of names) {
-        const entries = (groups.get(name)||[]).filter(r=>(name+' '+r.title).toLowerCase().includes(query));
+        const tree = name==='Claude Code' && folders.length;
+        const entries = tree ? claudeRows(groups.get(name)||[],query) : (groups.get(name)||[]).filter(r=>(name+' '+r.title).toLowerCase().includes(query));
         if (!entries.length) continue;
         const group = make('div','pg-group');
         group.setAttribute('role','group');
         group.setAttribute('aria-label',name);
         const head = make('div','pg-label',name);
-        head.append(make('small','',entries.length));
+        head.append(make('small','',tree ? folders.length+' 个分组' : entries.length));
         group.append(head);
-        for (const {title,option,key} of entries) {
+        for (const {title,option,key,fold,heading,remote,depth,projectLabel} of entries) {
           const row = make('div','pg-row');
           row.id = 'pg-row-'+rows.length;
-          row.identity = key || option;
+          row.identity = key || option || fold || title;
           row.setAttribute('role','option');
           row.setAttribute('aria-selected',String(!!option?.selected));
-          row.append(make('span','',title));
-          if (key) row.append(make('small','','无文件夹'));
+          const caption = make('span','pg-caption',title);
+          row.append(caption);
+          if (tree && !option) {
+            row.classList.add(heading?'pg-folder':'pg-chat');
+            row.style.setProperty('--level',depth || 0);
+            if (projectLabel) {
+              caption.append(make('small','pg-path',projectLabel));
+              row.title=title+' · '+projectLabel;
+            } else row.title=title;
+          }
+          if (key && !tree) row.append(make('small','','无文件夹'));
+          if (remote) {
+            row.setAttribute('aria-disabled','true');
+            row.append(make('small','','远程'));
+            row.title=title+' · 仅有标题，请在 Claude 查看原文';
+          }
+          if (fold && !query) {
+            const expanded = !collapsed.has(fold);
+            const caret = make('span','pg-caret',expanded?'⌄':'›');
+            caret.title=expanded?'收起':'展开';
+            row.setAttribute('aria-expanded',String(expanded));
+            row.append(caret);
+            row.toggleBranch = () => {
+              const scroll = list.scrollTop;
+              current = rows.indexOf(row);
+              if (expanded) collapsed.add(fold); else collapsed.delete(fold);
+              draw();
+              list.scrollTop=scroll;
+              input.focus({preventScroll:true});
+            };
+            caret.onclick=e=>{e.stopPropagation(); row.toggleBranch();};
+          }
           row.onclick = () => {
+            if (heading) return row.toggleBranch?.();
+            if (remote) return;
             close();
-            if (key) return openThread(key);
+            if (key) return openThread(key,name);
             if (!option.selected && !select.disabled) {
               select.selectedIndex = option.index;
               select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -111,6 +179,12 @@
     input.onkeydown = e => {
       if (e.isComposing) return;
       if (e.key==='Tab') return close();
+      const branch = rows[current];
+      if (!input.value && branch?.toggleBranch && ['ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        if ((e.key==='ArrowLeft') === (branch.getAttribute('aria-expanded')==='true')) branch.toggleBranch();
+        return;
+      }
       if (!['ArrowDown','ArrowUp','Enter','Escape'].includes(e.key)) return;
       e.preventDefault();
       e.stopPropagation();
@@ -127,6 +201,13 @@
     },{capture:true,signal});
     input.focus({preventScroll:true});
     draw();
+    fetch('/api/local-chat/read?profile=&sidebar=true', {
+      method:'POST',headers:{'X-Local-Chat':'open'},cache:'no-store',signal
+    }).then(r=>r.ok?r.json():null).then(data=>{
+      if (!Array.isArray(data?.groups) || signal.aborted) return;
+      folders = data.groups;
+      if (folders.length) draw();
+    }).catch(()=>{});
     fetch('/api/local-chat/read?profile=&loose=true', {
       method:'POST',headers:{'X-Local-Chat':'open'},cache:'no-store',signal
     }).then(r=>r.ok?r.json():null).then(data=>{

@@ -35,5 +35,25 @@ const { JSDOM } = require('jsdom');
   assert.equal(select.value,'beta');
   assert.equal(changes,1);
   assert(!find('.pg-pop'));
+  w.fetch = async url => ({ok:true,json:async()=>url.includes('sidebar=true') ? {groups:[
+    {name:'Folder',items:[
+      {title:'Parent',depth:0,key:'p'},
+      {title:'Child',depth:1,key:'c',projectLabel:'workdir'},
+      {title:'Remote',depth:0,remote:true}
+    ]}
+  ]} : {chats:[]}});
+  select.openIndependent = (key,client) => { thread=[key,client]; };
+  find('.pg-trigger').click();
+  await new Promise(resolve=>setTimeout(resolve,0));
+  const titles = () => [...w.document.querySelectorAll('.pg-chat')].map(row=>row.title);
+  assert.equal(titles().length,3);
+  find('.pg-chat .pg-caret').click();
+  assert.equal(titles().length,2);
+  find('.pg-search').value='workdir';
+  find('.pg-search').dispatchEvent(new w.Event('input'));
+  assert.deepEqual(titles(),['Parent','Child · workdir']);
+  w.document.querySelectorAll('.pg-chat')[1].click();
+  assert.deepEqual(thread,['c','Claude Code']);
+  assert.equal(changes,1);
   w.close();
 })().catch(err=>{console.error(err); process.exitCode=1;});

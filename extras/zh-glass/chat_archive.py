@@ -485,6 +485,8 @@ def sidebar():
                 date=v["date"],
                 count=v["count"],
                 kind="子会话" if level else "",
+                projectLabel=labels.get(v["project"], ""),
+                activeAt=keys[k]["activeAt"],
             )
         )
         for child in ordered(children[k]):
@@ -493,8 +495,11 @@ def sidebar():
     for k in ordered(children[None]) + ordered(keys):
         add(k, keys[k]["sideGroup"], 0)
     remote = json.loads((root / "remote-titles.json").read_text()) if (root / "remote-titles.json").exists() else []
-    groups["无文件夹"][:0] = [dict(title=t, remote=True, depth=0, source="Claude Code") for t in remote]
-    return [dict(name=g, items=groups[g]) for g in sorted(groups, key=lambda x: (x == "无文件夹", x.casefold()))]
+    if remote:
+        groups["无文件夹"].extend(dict(title=t, remote=True, depth=0, source="Claude Code") for t in remote)
+    return [dict(name=g, items=groups[g]) for g in sorted(
+        groups, key=lambda name: (-max((r.get("activeAt", 0) for r in groups[name]), default=0), name.casefold())
+    )]
 
 
 side = sidebar()
