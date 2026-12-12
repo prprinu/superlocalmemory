@@ -44,6 +44,7 @@ function fillProjectGroups(select, profiles, active, views) {
         select.append(group);
     }
     if (!visible.some(p => p.name === active)) select.selectedIndex=0;
+    window.mountProjectGlass?.(select);
 }
 
 async function loadProfiles() {

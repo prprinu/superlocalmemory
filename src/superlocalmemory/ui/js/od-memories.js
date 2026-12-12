@@ -220,7 +220,7 @@
       looseBtn.textContent=on?'← 返回项目':'无文件夹';
       note.hidden=!on&&!sidebar;
       input.value='';
-      update(false);
+      return update(false);
     }
     looseBtn.onclick=()=>changeView(!loose);
     pane.returnToProject=()=>{if(loose||sidebar)changeView(false);};
@@ -488,7 +488,18 @@
         if(historyRows && historyRows.contains(item.details))historyRows.open=true;item.details.open=true;item.details.scrollIntoView({block:'start'});
       }catch(e){btn.textContent='未找到对应原文，请同步本机记录';}
     };
-    loadProfiles().then(()=>update(false));
+    const ready = loadProfiles();
+    picker.openIndependent = async key => {
+      await ready;
+      if(!picker.isConnected)return;
+      _switchTab(id,'chats');
+      await changeView(true,false,'Antigravity');
+      const item=items.find(i=>i.chat.key===key && i.chat.source==='Antigravity');
+      if(!item || !loose)return;
+      item.details.open=true;
+      item.details.scrollIntoView({block:'nearest'});
+    };
+    ready.then(()=>update(false));
   }
   // ── Scaffold HTML ────────────────────────────────────────────────────────────
 
