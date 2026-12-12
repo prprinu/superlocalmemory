@@ -1,17 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 🔒 Report a security vulnerability
-    url: https://github.com/qualixar/superlocalmemory/security/advisories/new
-    about: Please report security issues privately here, never in a public issue. See SECURITY.md.
-  - name: 💬 Ask a question
-    url: https://github.com/qualixar/superlocalmemory/discussions/categories/q-a
-    about: How do I…? Questions and setup help go to Discussions, where other users can find the answer later.
-  - name: 💡 Share what you built
-    url: https://github.com/qualixar/superlocalmemory/discussions/categories/show-and-tell
-    about: Show how you use SuperLocalMemory with your agents.
-  - name: 🔧 Troubleshooting guide
-    url: https://github.com/qualixar/superlocalmemory/blob/main/docs/troubleshooting.md
-    about: Fixes for common problems. Run `slm doctor --fix` first.
-  - name: 📖 Documentation
-    url: https://www.superlocalmemory.com
-    about: Install guides, the MCP tool reference and per-host setup.
+  - name: 中文使用手册
+    url: https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/README.md
+    about: 查找各页操作指南、常用命令和验证方法。
+  - name: 故障排查
+    url: https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/troubleshooting.md
+    about: 从服务状态、客户端连接和项目范围逐步定位。
+  - name: 安全问题
+    url: https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/SECURITY.md
+    about: 请通过私下渠道报告，避免公开漏洞细节或凭据。

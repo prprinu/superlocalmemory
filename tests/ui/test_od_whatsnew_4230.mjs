@@ -1,6 +1,6 @@
 /**
  * The 4.2.30 "What memory can do now" card (§8.10.3 l): one plain line for each new feature, each with a
- * link. Every feature is on by default (19 Nov 2026), so a feature that is on says "On by default" and one
+ * link. Every feature is on by default (19 Nov 2026), so a feature that is on says "已启用" and one
  * a person turned off shows the switch to turn it on again; it hides when dismissed or when the state
  * cannot be read.
  */
@@ -57,29 +57,29 @@ describe('What memory can do now card (4.2.30)', () => {
       assert.ok(li.querySelector('strong').textContent.length > 3, 'a short title');
       assert.equal(li.querySelectorAll('a, button').length, 1, 'exactly one link');
     }
-    assert.match(d.host.textContent, /Memory on every prompt\./);
-    assert.match(d.host.textContent, /Secrets stored as placeholders\./);
-    assert.match(d.host.textContent, /Why was this shown\? Open any memory/);  // no doubled full stop
-    assert.match(d.host.textContent, /Proposed changes\./);
-    assert.match(d.host.textContent, /Bring memories from other apps\. Import what ChatGPT/);
-    assert.match(d.host.textContent, /one Undo removes the whole import/);
+    assert.match(d.host.textContent, /按需提取记忆/);
+    assert.match(d.host.textContent, /凭据占位保护/);
+    assert.match(d.host.textContent, /为什么显示这条记忆？　打开记忆/);  // no doubled full stop
+    assert.match(d.host.textContent, /整理变更建议/);
+    assert.match(d.host.textContent, /导入其他应用的记忆　可预览并导入 ChatGPT/);
+    assert.match(d.host.textContent, /支持整批撤销/);
   });
 
-  it('says "On by default" for a feature that is on, and keeps every entry listed', async () => {
+  it('says "已启用" for a feature that is on, and keeps every entry listed', async () => {
     const d = await page(state(['need_gate', 'origin', 'firewall', 'signing']));
     assert.equal(entries(d).length, 13);
     const text = (id) => d.host.querySelector(`[data-entry="${id}"]`).textContent;
-    assert.match(text('need_gate'), /On by default\./);
-    assert.match(text('signing'), /On by default\./);
-    assert.doesNotMatch(text('cues'), /On by default/);  // this one reads as turned off
-    assert.match(text('cues'), /Turned off\. Turn on: slm flags set delivery\.cues on/);
+    assert.match(text('need_gate'), /已启用。/);
+    assert.match(text('signing'), /已启用。/);
+    assert.doesNotMatch(text('cues'), /已启用/);  // this one reads as turned off
+    assert.match(text('cues'), /已关闭。启用命令为 slm flags set delivery\.cues on/);
   });
 
   it('shows the plain switch for a feature that is off and nothing for one without a flag', async () => {
     const d = await page(state());
     const how = (id) => d.host.querySelector(`[data-entry="${id}"] .od-whatsnew-how`);
-    assert.equal(how('need_gate').textContent.trim(), 'Turned off. Turn on: slm flags set delivery.need_gate on');
-    assert.equal(how('signing').textContent.trim(), 'Turned off. Turn on: slm flags set trust.signing on');
+    assert.equal(how('need_gate').textContent.trim(), '已关闭。启用命令为 slm flags set delivery.need_gate on');
+    assert.equal(how('signing').textContent.trim(), '已关闭。启用命令为 slm flags set trust.signing on');
     assert.equal(how('why'), null);
     assert.equal(how('measurement'), null);
   });
@@ -87,9 +87,9 @@ describe('What memory can do now card (4.2.30)', () => {
   it('says the pictures and documents models set themselves up on 16 GB, one click below', async () => {
     const d = await page(state(['media_packs']));
     const text = d.host.querySelector('[data-entry="media_packs"]').textContent;
-    assert.match(text, /download by themselves/);
-    assert.match(text, /16 GB of memory or more/);
-    assert.match(text, /one button/);
+    assert.match(text, /自动下载模型/);
+    assert.match(text, /内存达到 16 GB/);
+    assert.match(text, /一键下载/);
     assert.doesNotMatch(text, /off until you turn it on/);
   });
 
@@ -97,7 +97,7 @@ describe('What memory can do now card (4.2.30)', () => {
     const nav = [];
     const d = await page(state(), { nav });
     const a = d.host.querySelector('[data-entry="signing"] a');
-    assert.equal(a.href, 'https://github.com/qualixar/superlocalmemory/blob/main/docs/signed-memories.md');
+    assert.equal(a.href, 'https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/signed-memories.md');
     assert.equal(a.target, '_blank');
     assert.match(a.rel, /noopener/);
     d.host.querySelector('[data-entry="measurement"] button').click();
@@ -113,12 +113,12 @@ describe('What memory can do now card (4.2.30)', () => {
 
   it('says the kill switch is on, and why nothing works yet', async () => {
     const d = await page(state([], true));
-    assert.match(d.host.textContent, /The kill switch is on, so every new feature is off/);
+    assert.match(d.host.textContent, /总开关已停用全部新功能/);
   });
 
   it('dismisses for good in this browser, and then asks the server nothing', async () => {
     const d = await page(state());
-    d.host.querySelector('button[aria-label="Dismiss"]').click();
+    d.host.querySelector('button[aria-label="关闭"]').click();
     assert.equal(d.host.textContent, '');
     assert.equal(d.window.localStorage.getItem(KEY), '1');
     const again = await page(state(), { dismissed: true });

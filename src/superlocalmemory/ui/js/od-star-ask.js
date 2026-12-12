@@ -15,7 +15,7 @@
   'use strict';
 
   var KEY = 'slm.star.dismissed';
-  var REPO_URL = 'https://github.com/qualixar/superlocalmemory';
+  var REPO_URL = 'https://github.com/prprinu/superlocalmemory';
   var TEXT = 'Is SuperLocalMemory useful to you? A GitHub star helps other developers find it.';
 
   var _closedThisVisit = false;   // Dismiss must work even when storage is blocked

@@ -432,12 +432,12 @@
     // Docs link
     var docsRow = EL('p');
     docsRow.style.cssText = 'font-size:12.5px;margin-top:10px;color:var(--fg-2)';
-    var docsText = document.createTextNode('Full documentation: ');
+    var docsText = document.createTextNode('参阅');
     var docsLink = EL('a', {
-      href: 'https://qualixar.com/docs/slm/mcp-profiles',
+      href: 'https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/mcp-tools.md',
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: 'qualixar.com/docs/slm/mcp-profiles'
+      text: 'MCP 工具集配置指南'
     });
     docsLink.style.color = 'var(--violet)';
     docsRow.appendChild(docsText);

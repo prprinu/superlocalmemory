@@ -1,29 +1,9 @@
-# Getting help with SuperLocalMemory
+# 获取帮助
 
-SuperLocalMemory is open source, made by [Varun Pratap Bhardwaj](https://varunpratap.com) at [Qualixar](https://qualixar.com). Here is where to go, fastest route first.
+[手册](docs/zh-CN/README.md) · [中文 Wiki](https://github.com/prprinu/superlocalmemory/wiki) · [英文支持渠道](SUPPORT.en.md)
 
-## Fix it yourself in a minute
+1. **内容为空**　检查当前项目和数据目录。完整会话需配置归档后同步，长期记忆需检查写入和检索。[排查步骤](docs/zh-CN/troubleshooting.md)
+2. **连接待确认**　查看实例详情和工具列表，再决定是否重新连接。[应用连接](docs/zh-CN/apps.md)
+3. **协作没有回复**　确认目标节点、收件工具和等待动作。[协作指南](docs/zh-CN/mesh.md)
 
-1. Run `slm doctor --fix`. It repairs what it can (missing models, `sqlite-vec`) and reports the rest.
-2. Read the [troubleshooting guide](docs/troubleshooting.md). It covers the problems people actually hit, with exact fixes.
-3. Upgrade. Many reports are already fixed in the [latest release](https://github.com/qualixar/superlocalmemory/releases/latest): `pipx upgrade superlocalmemory` or `npm update -g superlocalmemory`, then `slm restart`.
-
-## Ask a question
-
-Use [GitHub Discussions → Q&A](https://github.com/qualixar/superlocalmemory/discussions/categories/q-a) for setup help, "how do I…" questions and advice on using SLM with your agents. Answers there stay searchable for the next person.
-
-## Report a bug or request a feature
-
-Open an [issue](https://github.com/qualixar/superlocalmemory/issues/new/choose) and pick the matching form. Include `slm --version` and the output of `slm doctor`. Check pasted output for anything private first: logs can contain memory text and file paths. `slm diagnostics export ./slm-diagnostics.json` writes a counters-only summary with no memory content, which is safe to attach.
-
-## Security problems
-
-Never in a public issue. Use [private vulnerability reporting](https://github.com/qualixar/superlocalmemory/security/advisories/new) or email admin@superlocalmemory.com. Details in [SECURITY.md](SECURITY.md).
-
-## Commercial and enterprise use
-
-SuperLocalMemory is dual-licensed: [AGPL-3.0-or-later](LICENSE), or a [commercial licence](COMMERCIAL-LICENSE.md) for teams that can't adopt AGPL terms. The commercial licence page has the contact for licensing, team deployment and support agreements.
-
-## What to expect
-
-Issues and discussions are read by the maintainer and triaged as time allows; there is no guaranteed response time for community support. Clear reports with steps to reproduce get fixed first.
+报告问题时请写明版本、平台、复现步骤、期望结果和实际提示。请勿附上真实数据库、私人聊天或令牌。文档与代码修订请看[贡献指南](CONTRIBUTING.md)，安全问题请按[安全政策](SECURITY.md)私下报告。

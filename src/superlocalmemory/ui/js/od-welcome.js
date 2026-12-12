@@ -22,11 +22,7 @@
   var KEY = 'slm.welcome.dismissed';
   var THRESHOLD = 20;
   var MEDIA_PANE = 'media-pane';
-  var PROMPT = 'Install SuperLocalMemory on this computer for me. Follow '
-    + 'https://github.com/qualixar/superlocalmemory/blob/main/SETUP_FOR_AGENTS.md step by step and show me '
-    + 'what each step printed. Ask me only one question, before turning on anything optional: whether I also '
-    + 'want to find my pictures, screenshots and PDFs by describing them. Connect SuperLocalMemory to the '
-    + 'agent I am using. When you finish, run slm doctor and tell me in plain words what works.';
+  var PROMPT = '请按照 https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/SETUP_FOR_AGENTS.md 帮我检查并配置本机中文定制版，保留已有数据和启动器。连接当前客户端，启用可选功能前先确认。最后运行 slm doctor 并说明验证结果。';
 
   var _closedThisVisit = false;   // Done must work even when storage is blocked
 

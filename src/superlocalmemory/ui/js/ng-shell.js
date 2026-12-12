@@ -157,7 +157,7 @@
         '<button class="ng-btn" id="ng-privacy-btn" title="Privacy blur (for screen recording)" data-act-click="toggle-privacy-blur" style="flex:1;justify-content:center">' +
           '<i class="bi bi-eye-slash" id="ng-privacy-icon"></i>' +
         '</button>' +
-        '<a href="https://github.com/qualixar/superlocalmemory" target="_blank" class="ng-btn" title="Star on GitHub" style="flex:1;justify-content:center">' +
+        '<a href="https://github.com/prprinu/superlocalmemory" target="_blank" class="ng-btn" title="Star on GitHub" style="flex:1;justify-content:center">' +
           '<i class="bi bi-github"></i>' +
         '</a>' +
       '</div>';

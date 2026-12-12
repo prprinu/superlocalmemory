@@ -14,11 +14,7 @@ import { evalModule } from './harness.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '../../src/superlocalmemory/ui/index.html'), 'utf8');
 const KEY = 'slm.welcome.dismissed';
-const PROMPT = 'Install SuperLocalMemory on this computer for me. Follow '
-    + 'https://github.com/qualixar/superlocalmemory/blob/main/SETUP_FOR_AGENTS.md step by step and show me '
-    + 'what each step printed. Ask me only one question, before turning on anything optional: whether I also '
-    + 'want to find my pictures, screenshots and PDFs by describing them. Connect SuperLocalMemory to the '
-    + 'agent I am using. When you finish, run slm doctor and tell me in plain words what works.';
+const PROMPT = '请按照 https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/SETUP_FOR_AGENTS.md 帮我检查并配置本机中文定制版，保留已有数据和启动器。连接当前客户端，启用可选功能前先确认。最后运行 slm doctor 并说明验证结果。';
 
 const stats = (n) => ({ json: { overview: { total_memories: n, total_facts: n * 3 } } });
 const hosts = (configured = []) => ({ json: { configured_hosts: configured, available_hosts: [], apps: [] } });

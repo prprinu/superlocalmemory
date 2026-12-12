@@ -140,12 +140,12 @@
      Brand links
   ================================================================ */
   var LINKS = {
-    repo:     'https://github.com/qualixar/superlocalmemory',
+    repo:     'https://github.com/prprinu/superlocalmemory',
     npm:      'https://www.npmjs.com/package/superlocalmemory',
     pip:      'https://pypi.org/project/superlocalmemory/',
     qualixar: 'https://qualixar.com',
     author:   'https://varunpratap.com',
-    license:  'https://github.com/qualixar/superlocalmemory/blob/main/LICENSE',
+    license:  'https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/LICENSE',
   };
 
   /* ================================================================

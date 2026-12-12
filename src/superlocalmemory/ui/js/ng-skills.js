@@ -174,7 +174,7 @@
         '</div>' +
         '<div style="font-size:0.75rem;color:var(--bs-secondary-color);margin-top:8px">' +
           '<a href="https://superlocalmemory.com/skill-evolution" target="_blank" style="color:#8b5cf6;margin-right:12px"><i class="bi bi-globe"></i> Learn more</a>' +
-          '<a href="https://github.com/qualixar/superlocalmemory/blob/main/docs/skill-evolution.md" target="_blank" style="color:#8b5cf6"><i class="bi bi-book"></i> Documentation</a>' +
+          '<a href="https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/skill-evolution.md" target="_blank" style="color:#8b5cf6"><i class="bi bi-book"></i> 中文指南</a>' +
         '</div>' +
       '</div>';
     el.innerHTML = noticeHtml + '<div id="skills-overview-inner"></div>';

@@ -2,7 +2,7 @@
  * Dashboard home tiles, the help layer, the theme choice, and the mascot assets.
  *  - every tile loads on its own: a failing endpoint says "Unavailable" with a
  *    Retry button and never blanks the other tiles
- *  - every pane's "Read the guide" link points at a file that exists in docs/
+ *  - every pane's "查看指南" link points at a file that exists in docs/
  *  - info buttons carry an accessible name and open on focus and click
  *  - the theme follows the system until the toggle is used, then persists
  *  - every mascot image the UI references exists and ships with the package
@@ -79,9 +79,9 @@ describe('help layer', () => {
   const pairs = [...src.matchAll(/'([a-z-]+-pane)': \['[^']+', '([^']+)'\]/g)];
 
   it('maps every pane to a docs file that exists', () => {
-    assert.ok(pairs.length >= 15, 'a guide link for each pane');
+    assert.ok(pairs.length === 19, 'a guide link for each pane');
     for (const [, pane, file] of pairs) {
-      assert.ok(existsSync(join(DOCS, file)), `${pane} -> docs/${file} exists`);
+      assert.ok(existsSync(join(DOCS, 'zh-CN', file)), `${pane} -> docs/${file} exists`);
     }
   });
 
@@ -95,10 +95,10 @@ describe('help layer', () => {
     assert.ok(a, 'guide link present');
     assert.equal(a.getAttribute('target'), '_blank');
     assert.match(a.getAttribute('rel'), /noopener/);
-    assert.match(a.href, /^https:\/\/github\.com\/qualixar\/superlocalmemory\/blob\/main\/docs\/recall\.md$/);
+    assert.equal(a.href, 'https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/memories.md');
     const tip = doc.querySelector('#memories-pane .info-tip');
     assert.ok(tip, 'info button next to Saved views');
-    assert.match(tip.getAttribute('aria-label'), /saved so you can run it again/);
+    assert.match(tip.getAttribute('aria-label'), /方便下次一键查询/);
     tip.dispatchEvent(new d.window.FocusEvent('focusin', { bubbles: true }));
     assert.equal(doc.getElementById('slm-info-pop').hidden, false, 'opens on keyboard focus');
     tip.click();
@@ -106,16 +106,16 @@ describe('help layer', () => {
     d.window.close();
   });
 
-  it('Help & docs panel links to the website, docs, README, setup guide and wiki', async () => {
+  it('帮助与文档 panel links to the website, docs, README, setup guide and wiki', async () => {
     const d = dom('<div id="od-sidebar-foot"><span id="od-version">v</span></div>', () => ok({}), src);
     await new Promise((r) => setTimeout(r, 250));
     const doc = d.window.document;
     doc.getElementById('od-help-btn').click();
     const hrefs = [...doc.querySelectorAll('#slm-help-panel a')].map((x) => x.href);
-    for (const want of ['https://www.superlocalmemory.com/', '/tree/main/docs', '/blob/main/README.md', '/blob/main/SETUP_FOR_AGENTS.md', '/wiki']) {
+    for (const want of ['https://github.com/prprinu/superlocalmemory', '/blob/ui/zh-glass/docs/zh-CN/README.md', '/blob/ui/zh-glass/README.md', '/blob/ui/zh-glass/SETUP_FOR_AGENTS.md', '/wiki', '/blob/ui/zh-glass/CONTRIBUTING.md']) {
       assert.ok(hrefs.some((h) => h.endsWith(want) || h.includes(want)), `links to ${want}`);
     }
-    for (const w of ['Save a memory', 'Ask a question', 'Add pictures', 'Connect an app', 'Fix Memory health', 'Erase data']) {
+    for (const w of ['保存记忆', '提出问题', '添加图片', '连接应用', '修复记忆问题', '清除数据']) {
       assert.match(doc.getElementById('slm-help-panel').textContent, new RegExp(w));
     }
     assert.ok(existsSync(join(here, '../../SETUP_FOR_AGENTS.md')));

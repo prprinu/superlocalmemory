@@ -1,79 +1,32 @@
-name: ✨ Feature request
-description: Suggest a new capability or an improvement
-title: "[Feature]: "
+name: 建议新功能
+description: 描述工作场景、现有困难和期望变化
+title: "[建议新功能] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
-      value: |
-        Good feature requests start from a real problem. Tell us what you were trying to do and what got in the way; we will work out the design with you.
-        For open-ended ideas, [Discussions → Ideas](https://github.com/qualixar/superlocalmemory/discussions/categories/ideas) is a better first stop.
-
-  - type: checkboxes
-    id: preflight
-    attributes:
-      label: Before you file
-      options:
-        - label: I searched [existing issues](https://github.com/qualixar/superlocalmemory/issues?q=is%3Aissue) and [discussions](https://github.com/qualixar/superlocalmemory/discussions) for this idea.
-          required: true
-        - label: This is a single feature request (file separate requests for separate ideas).
-          required: true
-
+      value: 请隐藏个人路径、对话、凭据及其他隐私信息。安全问题请按安全政策私下报告。
   - type: textarea
-    id: problem
+    id: field_0
     attributes:
-      label: The problem
-      description: What are you trying to do, and what makes it hard today?
-      placeholder: My Codex and Claude Code sessions both work on the same repo, but I can't tell which agent saved a given memory.
+      label: 遇到的问题
     validations:
       required: true
-
   - type: textarea
-    id: proposal
+    id: field_1
     attributes:
-      label: What you'd like
-      description: How should it work? CLI commands, MCP tools, dashboard screens or config keys are all welcome.
+      label: 希望如何改进
     validations:
       required: true
-
   - type: textarea
-    id: alternatives
+    id: field_2
     attributes:
-      label: Alternatives you considered
-      description: Workarounds you use today or other tools that solve this.
-
-  - type: dropdown
-    id: area
+      label: 考虑过的替代做法
+    validations:
+      required: false
+  - type: textarea
+    id: field_3
     attributes:
-      label: Area
-      multiple: true
-      options:
-        - Remember / recall quality
-        - MCP tools
-        - Agent integrations (plugins, hooks, skills)
-        - Dashboard
-        - CLI
-        - Mesh (multi-agent)
-        - Optimize (cache / compress)
-        - Teams, profiles and access control
-        - Privacy, security and compliance
-        - Performance and resource use
-        - Install and upgrade
-        - Documentation
-        - Other
-
-  - type: dropdown
-    id: priority
-    attributes:
-      label: How much does this matter to you?
-      options:
-        - Nice to have
-        - Important, I have a workaround
-        - Blocking, I can't use SLM for this without it
-
-  - type: checkboxes
-    id: contribute
-    attributes:
-      label: Contributing
-      options:
-        - label: I'd be willing to open a pull request for this.
+      label: 怎样验证改进有效
+    validations:
+      required: false

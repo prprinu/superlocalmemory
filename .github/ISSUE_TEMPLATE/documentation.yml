@@ -1,40 +1,32 @@
-name: 📖 Documentation
-description: Something in the docs, README or wiki is wrong, missing or unclear
-title: "[Docs]: "
+name: 反馈文档问题
+description: 指出指南、首页或 Wiki 中的错误和遗漏
+title: "[反馈文档问题] "
 labels: ["documentation"]
 body:
-  - type: input
-    id: location
+  - type: markdown
     attributes:
-      label: Where?
-      description: Link to the page or file, with the heading if you can.
-      placeholder: https://github.com/qualixar/superlocalmemory/blob/main/docs/getting-started.md#install
-    validations:
-      required: true
-
-  - type: dropdown
-    id: kind
-    attributes:
-      label: What's the problem?
-      options:
-        - It's wrong (doesn't match how SLM behaves)
-        - It's missing something
-        - It's unclear or hard to follow
-        - A link or command is broken
-        - Typo or formatting
-    validations:
-      required: true
-
+      value: 请隐藏个人路径、对话、凭据及其他隐私信息。安全问题请按安全政策私下报告。
   - type: textarea
-    id: details
+    id: field_0
     attributes:
-      label: Details
-      description: What does it say, what should it say, and what did you try?
+      label: 页面链接和小节
     validations:
       required: true
-
-  - type: input
-    id: version
+  - type: textarea
+    id: field_1
     attributes:
-      label: SuperLocalMemory version
-      description: If the doc describes behaviour, which version did you compare it with? (`slm --version`)
+      label: 不准确或不清楚的地方
+    validations:
+      required: true
+  - type: textarea
+    id: field_2
+    attributes:
+      label: 建议的修订
+    validations:
+      required: false
+  - type: textarea
+    id: field_3
+    attributes:
+      label: 使用的版本
+    validations:
+      required: false
