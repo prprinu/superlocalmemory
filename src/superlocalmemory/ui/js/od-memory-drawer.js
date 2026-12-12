@@ -39,9 +39,7 @@
     drawer.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
         '<div>' +
-          '<div style="font-size:12px;color:var(--fg-2)">Memory</div>' +
-          '<h2 style="font-size:19px;margin-top:2px">' +
-            _esc('#' + (mem.id || '').substring(0, 12)) + '</h2>' +
+          '<h2 style="font-size:19px;margin-top:2px">记忆详情</h2>' +
         '</div>' +
         '<button class="btn icon ghost" aria-label="Close memory" data-od-act="close-drawer">✕</button>' +
       '</div>' +
@@ -50,7 +48,7 @@
       '</div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
         '<span class="badge ' + _esc(_catCls(kind)) + '">' + _esc(catLabel) + '</span>' +
-        '<span class="badge neutral">' + _esc(mem.project_name || 'no project') + '</span>' +
+        '<span class="badge neutral">' + _esc((mem.project_name || '未指定项目').split('/').pop().replace(/-[0-9a-f]{12}$/i,'')) + '</span>' +
         '<span class="badge ' + (mem.scope === 'global' ? 'success' : mem.scope === 'shared' ? 'warn' : 'neutral') +
           '">' + _esc(mem.scope || 'personal') + '</span>' +
       '</div>' +
@@ -103,6 +101,14 @@
     // section read "No atomic facts recorded for this memory" for every memory
     // on every store. Not an empty state: the wrong identifier.
     if (mem.memory_id) {
+      var anchor=document.getElementById('od-drawer-facts');
+      if(anchor && (mem.scope||'personal')==='personal'){
+        var full=document.createElement('button');
+        full.type='button';full.className='btn primary';full.textContent='打开这段完整对话';
+        full.onclick=function(){window.openLocalChat(full,mem.memory_id);};
+        var first=anchor.parentNode.querySelector('.od-prov');
+        (first||anchor).before(full);
+      }
       _loadFacts(mem.memory_id);
     } else {
       // No parent row: this record was stored directly as a fact rather than
@@ -171,7 +177,7 @@
               _esc(f.fact_type || 'fact') +
             '</span>' +
             '<div style="font-size:13px;line-height:1.6;margin-top:4px">' +
-              _esc((f.content || '').substring(0, 200)) +
+              _esc((f.content || '')) +
             '</div></div>';
         }).join('');
       })

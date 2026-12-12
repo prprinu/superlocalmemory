@@ -1,0 +1,24 @@
+# 中文磨砂玻璃界面
+
+本分支基于 SuperLocalMemory v4.2.36，适用于 macOS 上的本机仪表盘。项目按归档记录中的客户端分组，同一个项目出现在多个客户端时归入「多个客户端」。只有专用测试目录对应的项目会隐藏。无文件夹会话单独浏览，远程标题无法代替本机原文。
+
+## 本机部署
+
+1. 从 ui/zh-glass 分支在独立 Python 3.13 虚拟环境安装主程序。将仪表盘启动器固定到这个环境。若部署使用数据目录中的 UI 副本，需同步本分支 src/superlocalmemory/ui 中的改动。
+2. 在 Git 仓库外建立仅本人可读写的本地目录，将其绝对路径设置为 SLM_CHAT_ROOT，同时传给仪表盘进程。使用与记忆写入端相同的 SLM_DATA_DIR。会话归档依赖客户端本地日志格式和匹配的项目标识。脚本本身不会为项目创建记忆库。
+3. 在仓库根目录执行下列命令。脚本会读取本机客户端日志并在 state/local-chats 中生成包含完整原文的明文文件。请勿发布、提交或用静态服务器公开该目录。
+
+```sh
+umask 077
+mkdir -p "${SLM_CHAT_ROOT:?}/bin"
+cp extras/zh-glass/chat_archive.py "$SLM_CHAT_ROOT/bin/"
+python3 "$SLM_CHAT_ROOT/bin/chat_archive.py"
+```
+
+4. 仅监听回环地址，在 http://127.0.0.1:18797/#memories-pane 检查项目、原文和主题。未设置 SLM_CHAT_ROOT 时本地原文接口拒绝访问。
+
+## 跟进上游
+
+让 main 跟踪上游，保留 ui/zh-glass 独立分支。在临时分支合并上游，检查路由、项目切换和明暗主题，测试后再合入定制分支并部署到新环境。保留旧环境用于回滚。同步 main 不会自动升级这个分支。
+
+在安装了 jsdom 26 的环境运行 `node extras/zh-glass/test-groups.cjs` 可验证分组行为。

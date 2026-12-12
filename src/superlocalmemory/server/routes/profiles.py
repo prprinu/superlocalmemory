@@ -100,6 +100,8 @@ def list_profiles(request: Request):
         merged = sync_profiles()
         active = get_active_profile()  # the caller's own (pinned for this request)
 
+        from .local_chats import project_labels
+        labels = project_labels(request)
         profiles = []
         for p in merged:
             # profile_id is the canonical key (PK, FK target, used by engine)
@@ -109,6 +111,7 @@ def list_profiles(request: Request):
             count = _get_memory_count(pid)
             profiles.append({
                 "name": pid,
+                **labels.get(pid, {}),
                 "description": p.get('description', ''),
                 "memory_count": count,
                 "created_at": p.get('created_at', ''),

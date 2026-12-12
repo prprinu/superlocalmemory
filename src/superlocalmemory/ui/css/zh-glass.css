@@ -1,0 +1,83 @@
+/* AGPL-3.0-or-later | Frosted dashboard, layered after the upstream theme. */
+html[data-theme] {
+  --mist: #eff4ff;
+  --halo-a:#c9d8ff; --halo-b:#c1f2ed; --halo-c:#e7d6ff;
+  --pane:rgba(255,255,255,.62); --field:rgba(255,255,255,.76);
+  --edge:rgba(255,255,255,.93); --line:rgba(64,83,139,.14);
+  --lift:0 9px 30px #3547850c,inset 0 1px 0 var(--edge);
+  --ink:#18233e; --soft-ink:#52617e; --iris:#5043cc; --tint:#5b54dd12;
+  --sidebar-w:222px;
+}
+html[data-theme=dark] {
+  --mist:#0c1120; --halo-a:#1c3158; --halo-b:#103942; --halo-c:#2a2050;
+  --pane:rgba(23,31,51,.72); --field:rgba(34,43,69,.84);
+  --edge:rgba(210,228,255,.11); --line:rgba(185,209,250,.16);
+  --lift:0 10px 32px #0002,inset 0 1px 0 var(--edge);
+  --ink:#f2f5ff; --soft-ink:#bcc9e4; --iris:#bbb6ff; --tint:#aaa5ff24;
+}
+html[data-theme] body {
+  background:radial-gradient(ellipse 75% 55% at 8% 4%,var(--halo-a),transparent),
+    radial-gradient(ellipse 65% 57% at 97% 15%,var(--halo-b),transparent),
+    radial-gradient(ellipse 70% 54% at 67% 94%,var(--halo-c),transparent),var(--mist)!important;
+  background-attachment:fixed!important;
+  font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+body .app,body .main,body #main-content {background:transparent!important;min-width:0}
+body .app {--fg:var(--ink);--fg-2:var(--soft-ink);--border:var(--line);--on-sidebar:var(--ink);--on-sidebar-2:var(--soft-ink)}
+body .app :is(.sidebar,.topbar,.card,.modal-content),#od-mem-drawer,
+body #memories-pane :is(.page-head,.tabs,.glass-thread,.glass-tools) {
+  background:var(--pane)!important;
+  -webkit-backdrop-filter:saturate(140%) blur(22px); backdrop-filter:saturate(140%) blur(22px);
+  border-color:var(--edge)!important;box-shadow:var(--lift);
+}
+body .app .card {border-radius:18px}
+body .app .topbar {padding-inline:clamp(14px,3vw,36px);box-shadow:0 1px 0 var(--line)}
+body .app .sidebar {border-right:1px solid var(--edge);box-shadow:none}
+body .sidebar .brand {padding-inline:16px}
+body .sidebar .brand .name {font-size:14px}
+body .sidebar .nav-group-label {letter-spacing:.1em;font-size:11px;margin-top:8px}
+body .sidebar .nav-link {border-radius:12px;margin:1px 0;padding:9px 13px;min-height:38px}
+body .sidebar .nav-link:hover {background:var(--tint)!important}
+body .sidebar .nav-link.active {color:var(--iris)!important;background:var(--field)!important;box-shadow:var(--lift);font-weight:650}
+body .sidebar .nav-link.active:before {display:none}
+body #od-profile-container select,body .app #project-picker {
+  color:var(--ink)!important;background:var(--field)!important;border:1px solid var(--line)!important;
+  padding:8px 10px!important;border-radius:11px!important;min-width:0;max-width:100%!important
+}
+body .app .btn:not(.primary,.danger,.ghost,.icon) {background:var(--field);border-color:var(--line);color:var(--ink)}
+body .app :is(button,select,input,summary):focus-visible {outline:2px solid var(--iris);outline-offset:3px}
+body #memories-pane .page-head {display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,53%);align-items:center;
+  gap:5px 14px;padding:20px 22px;border:1px solid;border-radius:21px;margin-bottom:14px}
+body #memories-pane .page-head h2 {font-size:21px;color:var(--ink);margin:0;letter-spacing:0}
+body #memories-pane .page-head p {margin:0!important;font-size:12px;grid-column:1}
+body #memories-pane .page-head label {grid-column:2;grid-row:1/3;display:flex!important;align-items:center;gap:9px;color:var(--soft-ink);font-size:12px;white-space:nowrap;margin:0!important}
+body #project-picker {flex:1;font-size:14px;max-width:100%}
+body #memories-pane .tabs {display:flex;flex-wrap:wrap;gap:3px;padding:5px;border:1px solid;border-radius:15px;margin-bottom:16px;overflow:visible}
+body #memories-pane .tabs .tab {flex:auto;border:0;margin:0;border-radius:10px;color:var(--soft-ink);padding:9px 8px;font-size:13px}
+body #memories-pane .tabs .tab:hover {background:var(--tint)}
+body #memories-pane .tabs .tab.active {background:var(--field);box-shadow:0 2px 9px #24306613;color:var(--iris);font-weight:650}
+body #memories-pane .glass-tools {padding:9px;border:1px solid;border-radius:16px;gap:6px!important}
+body #memories-pane .glass-tools input {background:transparent!important;border:0!important;order:-1;font-size:13px}
+body #memories-pane .glass-tools button {font-size:12px;white-space:nowrap;padding:8px 10px;border-radius:10px}
+body #memories-pane .glass-tools button:last-child,body #memories-pane .glass-tools button[aria-pressed=true] {background:#554bd9;color:white}
+body #memories-pane .glass-thread {border-radius:17px!important;transition:background .16s,border .16s}
+body #memories-pane .glass-thread:hover {border-color:var(--line)!important}
+body #memories-pane .glass-thread>summary {list-style:none;position:relative;padding:16px 27px 16px 34px!important;color:var(--ink)}
+body #memories-pane .glass-thread>summary::-webkit-details-marker {display:none}
+.glass-thread>summary::before {content:'';position:absolute;left:2px;top:21px;width:13px;height:13px;border:3px solid var(--source,#6476ed);border-radius:50%;box-shadow:0 0 0 5px var(--tint)}
+.glass-thread[data-client="Claude Code"] {--source:#da784a}
+.glass-thread[data-client="Antigravity"] {--source:#309494}
+.glass-thread>summary::after {content:'';position:absolute;right:4px;top:24px;width:7px;height:7px;border:solid var(--soft-ink);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.glass-thread[open]>summary::after {transform:rotate(45deg)}
+.glass-thread>summary>div {padding-left:0!important;font-size:12px!important}
+.glass-thread>summary>b {font-size:15px;font-weight:600}
+.glass-thread .readerbar {border-radius:12px;padding-inline:9px!important}
+@media(max-width:780px) {
+ body #memories-pane .page-head {display:flex;flex-direction:column;align-items:stretch;padding:16px}
+ body #memories-pane .page-head label {order:3;padding-top:8px}
+ body #memories-pane .glass-tools input {flex-basis:100%!important}
+ body .app .sidebar {background:var(--mist)!important}
+}
+@media(prefers-reduced-transparency:reduce) {
+ html[data-theme] body {--pane:var(--card);--field:var(--card-2);background:var(--mist)!important}
+}

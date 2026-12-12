@@ -81,7 +81,14 @@ def run_operation(
                 "pending materialization deferred during profile transition"
             )
         return None
-    with runtime.operation() as snapshot:
+    # Use the background lease so profile transitions can pause and settle
+    # this worker. Older runtime adapters expose only the blocking lease.
+    admit = getattr(runtime, "operation_nowait", None) or runtime.operation
+    with admit() as snapshot:
+        if snapshot is None:
+            if expected_profile_id is not None:
+                raise PendingProfileMismatchError("background admission paused")
+            return None
         if (
             expected_profile_id is not None
             and snapshot.profile_id != expected_profile_id

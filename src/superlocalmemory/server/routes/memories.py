@@ -26,6 +26,7 @@ from superlocalmemory.storage.erasure_visibility import (
 )
 from superlocalmemory.storage.json_columns import load_json_column, text_value
 
+from .local_chats import router as chat_router
 from .helpers import (
     SearchRequest,
     dict_factory,
@@ -2084,3 +2085,6 @@ def set_memory_scope(request: Request, fact_id: str):
         raise
     except Exception as exc:
         raise _canonical_mutation_error(exc, "Scope update error")
+
+# Local chat browsing is opt-in and is not exposed to MCP.
+router.include_router(chat_router)

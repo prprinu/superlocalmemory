@@ -1,43 +1,64 @@
+
+function slmProjectLabel(name,profiles) {
+    function base(v) {
+        const saved=profiles.find(p=>p.name===v);
+        if(saved && saved.appLabel)return saved.appLabel;
+        return v.replace(/-[0-9a-f]{12}$/i,'').replace(/-+$/,'') || v;
+    }
+    var label=base(name);
+    var group=profiles.map(function(p){return p.name;}).filter(function(v){return base(v)===label;}).sort();
+    return group.length>1 ? label+'（'+(group.indexOf(name)+1)+'）' : label;
+}
 // SuperLocalMemory V2 - Profile Management
 // Depends on: core.js
 
+function fillProjectGroups(select, profiles, active, views) {
+    const order = ['Codex', 'Claude Code', 'Antigravity', '多个客户端', '其他项目', '系统'];
+    const groups = new Map(order.map(label => [label, []]));
+    const visible = profiles.filter(p => !p.testOnly);
+    select.replaceChildren();
+    if (!visible.some(p => p.name === active)) {
+        const placeholder = new Option('选择项目', '', true, true);
+        placeholder.disabled = true;
+        select.append(placeholder);
+    }
+    for (const p of visible) {
+        const sources = p.sources || [];
+        const group = p.name === 'default' ? '系统' : sources.length > 1 ? '多个客户端'
+            : order.slice(0,3).includes(sources[0]) ? sources[0] : '其他项目';
+        const label = p.name === 'default' ? '默认空间' : slmProjectLabel(p.name,visible);
+        groups.get(group).push(new Option(label,p.name,false,p.name===active));
+    }
+    for (const [name, options] of groups) {
+        options.sort((a,b) => a.text.localeCompare(b.text,'zh-CN'));
+        if (views && (name==='Claude Code'||name==='Antigravity')) {
+            const shortcut = new Option(name==='Claude Code'?'全部文件夹与子会话':'无文件夹会话','');
+            shortcut.dataset.view=name==='Claude Code'?'claude':'loose';
+            shortcut.dataset.source=name;
+            options.unshift(shortcut);
+        }
+        if (!options.length) continue;
+        const group=document.createElement('optgroup');
+        group.label=name;
+        group.append(...options);
+        select.append(group);
+    }
+    if (!visible.some(p => p.name === active)) select.selectedIndex=0;
+}
+
 async function loadProfiles() {
     try {
-        var response = await fetch('/api/profiles');
-        var data = await response.json();
-        var select = document.getElementById('profile-select');
-        select.textContent = '';
-        var profiles = data.profiles || [];
-        var active = data.active_profile || 'default';
-
-        if (profiles.length === 0) {
-            // Fresh install fallback — show default profile
-            var opt = document.createElement('option');
-            opt.value = 'default';
-            opt.textContent = 'default (0)';
-            opt.selected = true;
-            select.appendChild(opt);
-        } else {
-            profiles.forEach(function(p) {
-                var opt = document.createElement('option');
-                opt.value = p.name;
-                opt.textContent = p.name + ' (' + (p.memory_count || 0) + ')';
-                if (p.name === active) opt.selected = true;
-                select.appendChild(opt);
-            });
+        const response=await fetch('/api/profiles',{headers:{'X-Local-Chat':'labels'},cache:'no-store'});
+        if (!response.ok) throw Error('Profile list unavailable');
+        const data=await response.json();
+        const profiles=data.profiles||[];
+        const active=data.active_profile||'default';
+        for (const id of ['profile-select','project-picker']) {
+            const select=document.getElementById(id);
+            if (select) fillProjectGroups(select, profiles, active, id==='project-picker');
         }
     } catch (error) {
-        console.error('Error loading profiles:', error);
-        // On error, ensure dropdown shows at least 'default'
-        var select = document.getElementById('profile-select');
-        if (select && select.options.length === 0) {
-            select.textContent = '';
-            var opt = document.createElement('option');
-            opt.value = 'default';
-            opt.textContent = 'default';
-            opt.selected = true;
-            select.appendChild(opt);
-        }
+        console.error('Error loading profiles:',error);
     }
 }
 
@@ -273,7 +294,7 @@ async function loadProfilesTable() {
     var container = document.getElementById('profiles-table');
     if (!container) return;
     try {
-        var response = await fetch('/api/profiles');
+        var response = await fetch('/api/profiles',{headers:{'X-Local-Chat':'labels'},cache:'no-store'});
         var data = await response.json();
         var profiles = data.profiles || [];
         var active = data.active_profile || 'default';
@@ -303,7 +324,7 @@ async function loadProfilesTable() {
             var nameIcon = document.createElement('i');
             nameIcon.className = 'bi bi-person me-1';
             nameCell.appendChild(nameIcon);
-            nameCell.appendChild(document.createTextNode(p.name));
+            nameCell.appendChild(document.createTextNode(slmProjectLabel(p.name,profiles)));
             row.appendChild(nameCell);
 
             var countCell = document.createElement('td');
@@ -359,12 +380,27 @@ async function loadProfilesTable() {
     }
 }
 
+var profileBusy = false;
 async function switchProfile(profileName) {
+    if (profileBusy) return false;
+    profileBusy = true;
+    var controls = document.querySelectorAll('#profile-select,#project-picker');
+    controls.forEach(function(c){c.disabled = true;});
+    var notice = document.createElement('div');
+    notice.setAttribute('role','status');
+    notice.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#332474;color:white;border-radius:10px;z-index:99999';
+    notice.textContent = '正在切换项目，请稍候…';
+    document.body.appendChild(notice);
+    var timer = setTimeout(function(){notice.textContent = '正在等待后台整理完当前记忆，稍后自动切换…';},2000);
     try {
+        for (var attempt=0; attempt<3; attempt++) {
         var response = await fetch('/api/profiles/' + encodeURIComponent(profileName) + '/switch', {
             method: 'POST'
         });
         var data = await response.json();
+        if (response.status === 503 && /in-flight operation/.test(String(data.detail)) && attempt < 2) continue;
+        break;
+        }
         var acknowledged = response.ok && data.success === true &&
             data.active_profile === profileName && Number.isInteger(data.generation);
         if (acknowledged) {
@@ -373,7 +409,7 @@ async function switchProfile(profileName) {
             // profile. Piecemeal per-pane refresh (the legacy loadX pile) left
             // stale cross-profile data in any pane that wasn't re-fetched, and
             // the OD dashboard's panes aren't driven by those legacy loaders.
-            showToast('Switched to profile: ' + profileName + ' — refreshing…');
+            showToast('项目已切换，正在刷新…');
             setTimeout(function () {
                 try { window.location.reload(); } catch (e) { /* headless/jsdom */ }
             }, 350);
@@ -387,8 +423,15 @@ async function switchProfile(profileName) {
         }
     } catch (error) {
         console.error('Error switching profile:', error);
-        showToast('Error switching profile');
+        showToast('切换失败，请检查本地服务');
         loadProfiles();
         return false;
+    } finally {
+        clearTimeout(timer);
+        if (!acknowledged) {
+            notice.remove();
+            profileBusy = false;
+            controls.forEach(function(c){c.disabled = false;});
+        } else notice.textContent = '已切换，正在刷新…';
     }
 }
