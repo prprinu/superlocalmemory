@@ -214,6 +214,14 @@ class SLMFastMCP(MCPServer):
         # controls discovery: media handlers own actionable opt-in refusals.
         if self._slm_allowed is not None and name not in self._slm_allowed:
             raise ValueError("This tool is not enabled for this connection")
+        client = getattr(self, "_activity_client", None)
+        if client:
+            from superlocalmemory.infra.client_activity import mark
+
+            if name in {"recall", "search", "fetch", "expand", "list_recent", "get_memory_summary"}:
+                mark(*client, "read")
+            elif name in {"remember", "update_memory", "forget"}:
+                mark(*client, "write")
         return await super().call_tool(name, arguments, context)
 
     async def run_stdio_async(self) -> None:

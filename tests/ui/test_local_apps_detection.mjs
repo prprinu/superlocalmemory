@@ -43,17 +43,17 @@ describe('Connected apps detection', () => {
     const { window, document } = boot(['fail', 'fail', healthy()]);
     await window.odRenderApps(document.getElementById('apps')); await settle();
     const panel = document.querySelector('[data-local-apps]');
-    assert.match(panel.textContent, /Could not check local apps/);
+    assert.match(panel.textContent, /暂时无法检查本机应用/);
     await panel.odRefreshLocalApps(); await settle();
-    assert.doesNotMatch(panel.textContent, /Could not check local apps/);
-    assert.match(panel.querySelector('[data-live-count]').textContent, /1 connected/);
+    assert.doesNotMatch(panel.textContent, /暂时无法检查本机应用/);
+    assert.match(panel.querySelector('[data-live-count]').textContent, /1 已连接/);
   });
 
   it('retries once before reporting a failed check', async () => {
     const { window, document } = boot(['fail', healthy()]);
     await window.odRenderApps(document.getElementById('apps')); await settle();
     const panel = document.querySelector('[data-local-apps]');
-    assert.doesNotMatch(panel.textContent, /Could not check local apps/);
+    assert.doesNotMatch(panel.textContent, /暂时无法检查本机应用/);
     assert.match(panel.textContent, /Codex/);
   });
 
@@ -62,7 +62,7 @@ describe('Connected apps detection', () => {
     await window.odRenderApps(document.getElementById('apps')); await settle();
     const panel = document.querySelector('[data-local-apps]');
     assert.match(panel.textContent, /Memory essentials/);
-    assert.match(panel.textContent, /Claude Desktop[\s\S]*Set up/);
+    assert.match(panel.textContent, /Claude Desktop[\s\S]*已配置/);
   });
 
   it('never offers an app that is already connected or set up as the default to connect', async () => {
@@ -73,4 +73,24 @@ describe('Connected apps detection', () => {
     assert.ok(!values.includes('codex'));
     assert.equal(select.value, 'cursor');
   });
+});
+
+it('groups mixed sessions and preserves disclosure state on refresh', async () => {
+  const data = healthy();
+  data.apps[0].pid = 7;
+  data.apps.push({ host:'codex', name:'Codex', pid:8, session_id:'b', connection_evidence:'live-process', version_reported:false });
+  data.count = 2;
+  data.activity = { codex:{ read:1700000000000 } };
+  const { window, document } = boot([data]);
+  await window.odRenderApps(document.getElementById('apps')); await settle();
+  const panel = document.querySelector('[data-local-apps]');
+  assert.equal(panel.querySelectorAll('.slm-client').length, 2);
+  const details = panel.querySelector('details');
+  assert.equal(details.open, false);
+  assert.match(details.parentElement.textContent, /1 已连接 · 1 待确认/);
+  assert.match(details.parentElement.textContent, /2023.*暂无记录/);
+  details.open = true;
+  await panel.odRefreshLocalApps();
+  assert.equal(panel.querySelector('details').open, true);
+  assert.equal(panel.querySelectorAll('[data-reconnect]').length, 2);
 });

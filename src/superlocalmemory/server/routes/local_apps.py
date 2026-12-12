@@ -80,7 +80,10 @@ def _profile_of(tools: list[str]) -> str | None:
 def _status() -> dict:
     from superlocalmemory.hooks.portable_kit import IDE_MATRIX
 
+    from superlocalmemory.infra.client_activity import activity
+
     snap = mcp_processes.snapshot(canonical_data_root())
+    snap["activity"] = activity(canonical_data_root())
     apps = [
         {**app, "tools_profile": _profile_of(app.get("tools") or [])}
         for app in snap.get("apps", [])

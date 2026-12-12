@@ -22,3 +22,9 @@ python3 "$SLM_CHAT_ROOT/bin/chat_archive.py"
 让 main 跟踪上游，保留 ui/zh-glass 独立分支。在临时分支合并上游，检查路由、项目切换和明暗主题，测试后再合入定制分支并部署到新环境。保留旧环境用于回滚。同步 main 不会自动升级这个分支。
 
 在安装了 jsdom 26 的环境运行 `node extras/zh-glass/test-groups.cjs` 可验证分组行为。
+
+## 本机应用卡片
+
+每个客户端独立统计已握手的实例、仅检测到的进程和最近的读写请求。时间覆盖本机所有项目，只表示调用发生过。旧进程需在客户端重新建立 MCP 连接后才能使用新版统计。程序只在数据目录的 client-activity 下维护空文件的修改时间，不回填历史数据。
+
+独立 Hook 可从 superlocalmemory.infra.client_activity 导入 mark，在发起请求前调用 mark(data_root, host, action)。host 使用 codex、claude-code 或 antigravity，action 使用 read 或 write。使用同一个本机数据目录，不传入消息内容。

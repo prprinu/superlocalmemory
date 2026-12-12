@@ -81,3 +81,16 @@ body #memories-pane .glass-thread>summary::-webkit-details-marker {display:none}
 @media(prefers-reduced-transparency:reduce) {
  html[data-theme] body {--pane:var(--card);--field:var(--card-2);background:var(--mist)!important}
 }
+
+/* Local client overview */
+[data-local-apps] .slm-clients {display:grid; gap:12px; padding:0; list-style:none}
+.slm-client {min-width:0; padding:16px 18px; border:1px solid var(--edge); border-radius:18px; background:var(--pane); box-shadow:var(--lift); color:var(--ink)}
+.slm-client-head,.slm-activity {display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px}
+.slm-client-head strong {font-size:16px}
+.slm-client-head > :last-child {margin-left:auto; color:var(--soft-ink); font-size:13px}
+.slm-activity {margin:10px 0 0; font-size:13px; color:var(--soft-ink); font-variant-numeric:tabular-nums}
+.slm-activity span {flex:1 1 195px}
+.slm-client summary {cursor:pointer; color:var(--iris); font-weight:600; font-size:13px; padding-top:10px}
+.slm-client .apps-local-row {flex-wrap:wrap; font-size:13px}
+[data-local-apps] .card-head {flex-wrap:wrap; gap:8px}
+[data-local-apps] .muted-info.card-pad {padding-bottom:0; font-size:13px}

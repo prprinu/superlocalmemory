@@ -34,6 +34,7 @@ async def run_stdio(server, run_transport) -> None:
         except (OSError, RuntimeError):
             logger.exception("Could not record initialized local MCP connection")
             return
+        server._activity_client = (root, host)
         watcher = asyncio.create_task(
             _watch(server, ctx.session, root, identifier, host, tools)
         )

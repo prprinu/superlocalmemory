@@ -17,7 +17,7 @@
       var option = document.createElement('option');
       option.value = row.id;
       option.textContent = row.name + (row.description ? ' — ' + row.description : '')
-        + (row.configured ? ' — set up' : '');
+        + (row.configured ? ' · 已配置' : '');
       select.appendChild(option);
     });
     if (rows.some(function (row) { return row.id === old; })) select.value = old;
@@ -37,15 +37,16 @@
   function appRow(state, app, data) {
     var h = state.h;
     var row = h('li', { className: 'apps-row apps-local-row' });
-    row.appendChild(h('strong', { text: app.name }));
-    row.appendChild(h('span', { className: 'badge neutral', text: 'MCP · ' + app.code_version }));
-    row.appendChild(h('span', { text: app.version_reported === false ? 'Tools unreported' : (app.tools || []).length + ' tools' }));
-    var tools = app.tools_profile ? profileName(data || {}, app.tools_profile) : '';
-    if (tools) row.appendChild(h('span', { className: 'badge neutral', text: tools }));
-    if (app.stale_version) row.appendChild(h('span', { className: 'badge warn', text: 'Stale version' }));
-    if (app.version_reported === false) row.appendChild(h('span', { className: 'badge warn', text: 'Version unreported' }));
-    if (app.connection_evidence === 'live-process') row.appendChild(h('span', { className: 'badge warn', text: 'Connection unconfirmed' }));
-    var button = h('button', { type: 'button', className: 'btn secondary sm', text: 'Reconnect', 'data-reconnect': app.session_id });
+    row.appendChild(h('strong', { text: 'PID ' + app.pid }));
+    const known = app.connection_evidence === 'initialized-session';
+    row.appendChild(h('span', { className: 'badge ' + (known ? 'neutral' : 'warn'),
+      text: known ? '已连接' : '仅检测到进程' }));
+    if (known && app.version_reported !== false) {
+      row.appendChild(h('span', { text: 'MCP ' + app.code_version + ' · ' + (app.tools || []).length + ' 个工具' }));
+      if (app.stale_version) row.appendChild(h('span', { className: 'badge warn', text: '版本较旧' }));
+      if (app.tools_profile) row.appendChild(h('span', { text: profileName(data, app.tools_profile) }));
+    }
+    var button = h('button', { type: 'button', className: 'btn secondary sm', text: '重新连接', 'data-reconnect': app.session_id });
     button.addEventListener('click', function () { reconnect(state, app, button); });
     row.appendChild(button);
     return row;
@@ -54,37 +55,65 @@
   function reconnect(state, app, button) {
     if (state.busy) return;
     state.busy = true; button.disabled = true;
-    state.message.textContent = 'Requesting a fresh connection for ' + app.name + '…';
+    state.message.textContent = '正在请求重新连接 ' + app.name + '…';
     call(API + '/' + encodeURIComponent(app.session_id) + '/reconnect', { method: 'POST' })
       .then(function (data) {
         if (!data || data.requested !== true) throw new Error('Unconfirmed');
-        state.message.textContent = 'Reconnect requested. Open the app’s MCP connection again, or restart ' + app.name + '.';
-      }).catch(function () { state.message.textContent = 'Reconnect was not confirmed. Refresh status and retry.'; })
+        state.message.textContent = '已请求重连，请重新开启 MCP 连接或重启 ' + app.name + '.';
+      }).catch(function () { state.message.textContent = '未能确认重连，请刷新状态后重试。'; })
       .finally(function () { state.busy = false; button.disabled = false; });
   }
 
   function render(state, data) {
     if (!data || !Array.isArray(data.apps) || !Number.isSafeInteger(data.count)) throw new Error('Unavailable');
-    var confirmed = Number.isSafeInteger(data.confirmed_count) ? data.confirmed_count
-      : data.apps.filter(function (app) { return app.connection_evidence !== 'live-process'; }).length;
-    state.count.textContent = confirmed + ' connected' + (confirmed !== data.count ? ' · ' + data.count + ' running' : '');
-    state.hostCounts.textContent = '';
-    var counts = Object.create(null);
-    data.apps.forEach(function (app) { counts[app.name] = (counts[app.name] || 0) + 1; });
-    Object.keys(counts).forEach(function (name) {
-      state.hostCounts.appendChild(state.h('span', { className: 'badge neutral', text: name + ': ' + counts[name] }));
-    });
-    state.list.textContent = '';
-    data.apps.forEach(function (app) { state.list.appendChild(appRow(state, app, data)); });
-    // Apps that carry SLM in their own settings but have no live session yet.
-    (data.configured_hosts || []).filter(function (host) { return !host.live; }).forEach(function (host) {
-      var row = state.h('li', { className: 'apps-row apps-local-row' });
-      row.appendChild(state.h('strong', { text: host.name }));
-      row.appendChild(state.h('span', { className: 'badge neutral', text: 'Set up' }));
-      row.appendChild(state.h('span', { className: 'muted-info', text: 'Open the app to connect.' }));
-      state.list.appendChild(row);
-    });
-    var shown = data.apps.length + (data.configured_hosts || []).filter(function (host) { return !host.live; }).length;
+    const h = state.h;
+    const groups = new Map();
+    for (const app of data.apps) {
+      const id = app.host || app.name;
+      if (!groups.has(id)) groups.set(id, { name: app.name, rows: [] });
+      groups.get(id).rows.push(app);
+    }
+    for (const host of data.configured_hosts || []) {
+      if (!host.live && !groups.has(host.id)) groups.set(host.id, { name: host.name, rows: [] });
+    }
+    const confirmed = app => app.connection_evidence === 'initialized-session';
+    const total = data.apps.filter(confirmed).length;
+    const shown = groups.size;
+    state.count.textContent = shown + ' 个客户端 · ' + data.count + ' 个实例 · ' + total + ' 已连接';
+    const expanded = new Set(Array.from(state.list.querySelectorAll('details[open]'), el => el.dataset.host));
+    const focused = state.list.contains(document.activeElement) ? document.activeElement.dataset : null;
+    const stamp = t => Number.isFinite(t) ? new Date(t).toLocaleString('zh-CN', {
+      year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false
+    }) : '暂无记录';
+    state.list.replaceChildren();
+    for (const [id, group] of [...groups].sort((a,b) => a[1].name.localeCompare(b[1].name))) {
+      const n = group.rows.length, k = group.rows.filter(confirmed).length;
+      const stats = (data.activity || {})[id];
+      const status = !n ? '已配置 · 未运行' : !k ? '待确认' : k === n ? '已连接' : k + ' 已连接 · ' + (n-k) + ' 待确认';
+      const head = h('div', { className: 'slm-client-head' }, [
+        h('strong', { text: group.name }),
+        h('span', { className: 'badge ' + (n && k < n ? 'warn' : 'neutral'), text: status }),
+        h('span', { text: n + ' 个实例' })
+      ]);
+      const card = h('li', { className:'slm-client' }, [head]);
+      if (stats) card.appendChild(h('div', { className:'slm-activity' }, [
+        h('span', { text:'最近读取　' + stamp(stats.read) }),
+        h('span', { text:'最近写入　' + stamp(stats.write) })
+      ]));
+      if (n) {
+        const rows = group.rows.map(app => appRow(state, app, data));
+        card.appendChild(h('details', { 'data-host':id, open:expanded.has(id) }, [
+          h('summary', { text:'进程详情', 'data-client':id }), h('ul', { className:'apps-list' }, rows)
+        ]));
+      }
+      state.list.appendChild(card);
+    }
+    if (focused) {
+      const el = Array.from(state.list.querySelectorAll('summary,button')).find(x =>
+        (focused.client && x.dataset.client === focused.client) ||
+        (focused.reconnect && x.dataset.reconnect === focused.reconnect));
+      if (el) el.focus({ preventScroll:true });
+    }
     state.empty.hidden = shown > 0;
     state.list.hidden = !shown;
     if (state.failed) { state.message.textContent = ''; state.failed = false; }
@@ -103,10 +132,10 @@
     return attempt.then(function (data) { render(state, data); })
       .catch(function () {
         state.failed = true;
-        state.count.textContent = 'Status unavailable';
-        state.hostCounts.textContent = '';
+        state.count.textContent = '状态不可用';
+
         state.list.textContent = ''; state.empty.hidden = true; state.submit.disabled = true;
-        state.message.textContent = 'Could not check local apps. Click Refresh status to try again.';
+        state.message.textContent = '暂时无法检查本机应用，请刷新重试。';
       }).finally(function () { state.loading = false; state.refresh.disabled = false; });
   }
 
@@ -114,13 +143,13 @@
     event.preventDefault();
     if (state.busy || state.submit.disabled) return;
     state.busy = true; state.submit.disabled = true;
-    state.message.textContent = 'Saving the app’s MCP settings…';
+    state.message.textContent = '正在保存 MCP 配置…';
     call(API + '/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ host: state.host.value, tools_profile: state.profile.value }) })
       .then(function (data) {
         if (!data || data.success !== true) throw new Error('Unconfirmed');
-        state.message.textContent = data.message || 'Settings saved. Open or restart the app to connect.';
-      }).catch(function () { state.message.textContent = 'App setup was not confirmed. Check the app is installed and retry.'; })
+        state.message.textContent = data.message || '配置已保存，请打开或重启应用。';
+      }).catch(function () { state.message.textContent = '未能确认配置，请检查应用是否已安装。'; })
       .finally(function () { state.busy = false; state.submit.disabled = false; });
   }
 
@@ -128,13 +157,13 @@
     var h = state.h;
     state.host = h('select', { className: 'tin', 'data-local-host': '' });
     state.profile = h('select', { className: 'tin', 'data-tools-profile': '' });
-    state.submit = h('button', { type: 'submit', className: 'btn primary', text: 'Connect app' });
+    state.submit = h('button', { type: 'submit', className: 'btn primary', text: '保存配置' });
     state.submit.disabled = true;
     var form = h('form', { className: 'card-pad apps-local-setup' }, [
-      h('h4', { text: 'Connect a local app' }),
-      h('p', { text: 'Choose an app and the tools it can use. Settings are saved here; opening the app establishes its connection.' }),
-      h('label', { text: 'App ' }, [state.host]),
-      h('label', { text: 'MCP tools ' }, [state.profile]), state.submit
+      h('h4', { text: '连接本地应用' }),
+      h('p', { text: '选择客户端和允许使用的工具，保存后打开客户端以建立连接。' }),
+      h('label', { text: '应用 ' }, [state.host]),
+      h('label', { text: 'MCP 工具 ' }, [state.profile]), state.submit
     ]);
     form.addEventListener('submit', function (event) { connect(state, event); });
     return form;
@@ -145,17 +174,16 @@
     if (!ui) return null;
     var state = { h: ui.h, busy: false, loading: false };
     var h = state.h;
-    state.count = h('span', { className: 'badge neutral', text: 'Checking…', 'data-live-count': '' });
-    state.refresh = h('button', { type: 'button', className: 'btn secondary sm', text: 'Refresh status' });
-    state.list = h('ul', { className: 'apps-list' });
-    state.hostCounts = h('div', { className: 'apps-local-counts', 'data-host-counts': '', 'aria-label': 'Live MCP processes by app' });
-    state.empty = h('p', { className: 'muted-info', text: 'No local apps connected. Choose your app below to set up its memory tools.' });
+    state.count = h('span', { className: 'badge neutral', text: '检查中…', 'data-live-count': '' });
+    state.refresh = h('button', { type: 'button', className: 'btn secondary sm', text: '刷新状态' });
+    state.list = h('ul', { className: 'apps-list slm-clients' });
+    state.empty = h('p', { className: 'muted-info', text: '暂未发现应用，可在下方配置。' });
     state.empty.hidden = true;
     state.message = h('p', { role: 'status', 'aria-live': 'polite' });
     var card = h('section', { className: 'card', 'data-local-apps': '' }, [
-      h('div', { className: 'card-head' }, [h('h3', { text: 'Apps on this computer' }), state.count, state.refresh]),
-      h('p', { className: 'card-pad muted-info', text: 'Connected counts include confirmed links. If an older app is missing, reopen its connection so it can report here.' }),
-      h('div', { className: 'card-pad' }, [state.hostCounts, state.list, state.empty, state.message]), buildForm(state)
+      h('div', { className: 'card-head' }, [h('h3', { text: '本机应用' }), state.count, state.refresh]),
+      h('p', { className: 'card-pad muted-info', text: '待确认表示进程正在运行，但尚未核实 MCP 握手。时间为本机各项目最近的读写请求，不代表操作成功。' }),
+      h('div', { className: 'card-pad' }, [state.list, state.empty, state.message]), buildForm(state)
     ]);
     state.refresh.addEventListener('click', function () { refresh(state); });
     card.odRefreshLocalApps = function () { return refresh(state); };
