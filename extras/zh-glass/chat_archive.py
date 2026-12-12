@@ -429,6 +429,22 @@ sources = {
     pid: dict(label=name, sources=sorted({v["source"] for v in catalog.values() if v["project"] == pid}))
     for pid, name in labels.items()
 }
+# Claude Desktop can keep a multi-project chat in a generic parent folder.
+# Use its explicit shell paths only as fallback labels, never as transcript owners.
+for session in local.values():
+    folders = session.get("shellFolders")
+    if not isinstance(folders, list):
+        continue
+    for raw in folders:
+        if not isinstance(raw, str) or not raw.startswith("/") or "\x00" in raw:
+            continue
+        try:
+            folder = Path(raw).resolve()
+        except (OSError, RuntimeError, ValueError):
+            continue
+        if not folder.is_relative_to(HOME) or folder in UNKNOWN or folder.is_relative_to(ROOT):
+            continue
+        sources.setdefault(profile_id(folder), dict(label=folder.name, sources=["Claude Code"]))
 sources[profile_id(TEST_PROJECT)] = dict(label="smoke", sources=[], testOnly=True)
 with tempfile.NamedTemporaryFile(dir=root, delete=False) as f:
     f.write(json.dumps(sources).encode())
