@@ -77,6 +77,41 @@ def _profile_of(tools: list[str]) -> str | None:
     return None
 
 
+def _gemini_command():
+    """Only suggest an installed launcher. Native Gemini manages its own settings."""
+    import sys
+    from pathlib import Path
+    if sys.platform != "darwin":
+        return None
+    for path in (Path.home() / ".local/bin/slm-gemini", Path(sys.executable).parent / "slm-gemini"):
+        if path.is_file():
+            return str(path)
+    return ""
+
+
+def _gemini_configured(command):
+    """Check only our connector, even when Gemini has stopped its MCP process."""
+    if not command:
+        return False
+    import sqlite3
+    from contextlib import closing
+    from pathlib import Path
+
+    store = Path.home() / "Library/Application Support/com.google.GeminiMacOS/Data/custom-local-mcp-servers.store"
+    try:
+        if not store.is_file():
+            return False
+        with closing(sqlite3.connect(store.as_uri() + "?mode=ro", uri=True, timeout=0.1)) as db:
+            return db.execute(
+                "SELECT 1 FROM ZPERSISTENTCUSTOMLOCALMCPSERVER "
+                "WHERE ZCOMMAND = ? AND lower(ZNAME) = 'superlocalmemory' LIMIT 1",
+                (command,),
+            ).fetchone() is not None
+    except (sqlite3.Error, OSError):
+        # The native application's schema may change.
+        return False
+
+
 def _status() -> dict:
     from superlocalmemory.hooks.portable_kit import IDE_MATRIX
 
@@ -89,6 +124,9 @@ def _status() -> dict:
         for app in snap.get("apps", [])
     ]
     configured = set(_configured_hosts())
+    gemini_command = _gemini_command()
+    if _gemini_configured(gemini_command):
+        configured.add("gemini-mac")
     live = {}
     for app in apps:
         live[app["host"]] = live.get(app["host"], 0) + 1
@@ -104,6 +142,7 @@ def _status() -> dict:
     names = {row["id"]: row["name"] for row in available}
     return {
         **snap,
+        "gemini_mac_command": gemini_command,
         "apps": apps,
         "available_hosts": available,
         "configured_hosts": [

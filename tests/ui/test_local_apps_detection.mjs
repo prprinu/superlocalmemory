@@ -94,3 +94,15 @@ it('groups mixed sessions and preserves disclosure state on refresh', async () =
   assert.equal(panel.querySelector('details').open, true);
   assert.equal(panel.querySelectorAll('[data-reconnect]').length, 2);
 });
+
+it('shows the native Gemini launcher without counting idle configuration as connected', async () => {
+  const data = healthy();
+  data.gemini_mac_command = '/bin/slm-gemini';
+  data.configured_hosts.push({id:'gemini-mac', name:'Gemini 桌面版', live:0});
+  const {window, document} = boot([data]);
+  await window.odRenderApps(document.getElementById('apps')); await settle();
+  assert.equal(document.querySelector('.gemini-setup').hidden, false);
+  assert.equal(document.querySelector('.gemini-command').textContent, data.gemini_mac_command);
+  assert.match(document.querySelector('.slm-client-head').parentElement.parentElement.textContent, /已配置 · 当前无进程/);
+  assert.match(document.querySelector('[data-live-count]').textContent, /1 已连接/);
+});

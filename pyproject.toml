@@ -200,6 +200,7 @@ Issues = "https://github.com/qualixar/superlocalmemory/issues"
 
 [project.scripts]
 slm = "superlocalmemory.cli.main:main"
+slm-gemini = "superlocalmemory.cli.gemini_mac:main"
 # Same CLI under the package name, so `uvx superlocalmemory mcp` (what MCP
 # registry clients run for a PyPI entry) finds a command.
 superlocalmemory = "superlocalmemory.cli.main:main"

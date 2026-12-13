@@ -129,3 +129,6 @@ html[data-theme=dark] .pg-pop {background:rgba(23,30,53,.86)}
 .pg-caret:hover {background:var(--tint); color:var(--iris)}
 .pg-row[aria-disabled=true] {cursor:help; color:var(--soft-ink)}
 .pg-list:has(.pg-row:hover) .pg-active:not(:hover,[aria-selected=true]) {background:transparent}
+.gemini-setup summary {cursor:pointer;font-weight:600;color:var(--iris)}
+.gemini-setup p {color:var(--soft-ink);font-size:13px;line-height:1.6;margin:12px 0}
+.gemini-command {display:inline-block;overflow-wrap:anywhere;background:var(--field);padding:8px 12px;border-radius:12px;margin-right:8px}

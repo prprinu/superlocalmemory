@@ -32,6 +32,7 @@ HOST_NAMES = {
     "kiro": "Kiro",
     "windsurf": "Windsurf",
     "gemini-cli": "Gemini CLI",
+    "gemini-mac": "Gemini 桌面版",
     "vscode-copilot": "VS Code / Copilot",
     "zed": "Zed",
     "jetbrains": "JetBrains",
@@ -208,6 +209,8 @@ def host_from_client(params: Any, *, ancestors: list[str] | None = None) -> str:
 def infer_host(names: list[str]) -> str:
     for name in names:
         text = str(name).lower().replace("_", " ")
+        if text.strip() in {"gemini macos", "gemini.app", "com.google.geminimacos"}:
+            return "gemini-mac"
         if "claude" in text:
             return "claude-desktop" if "desktop" in text or text == "claude" else "claude-code"
         for host in HOST_NAMES:

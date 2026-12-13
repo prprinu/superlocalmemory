@@ -1,5 +1,7 @@
 # SuperLocalMemory 中文使用手册
 
+[Gemini 桌面版接入指南（Mac · 本地 MCP）](gemini-mac.md)
+
 [仓库首页](https://github.com/prprinu/superlocalmemory) · [快速开始](https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/getting-started.md) · [打开完整会话](https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/memories.md) · [跨客户端接力](https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/handoff.md) · [故障排查](https://github.com/prprinu/superlocalmemory/blob/ui/zh-glass/docs/zh-CN/troubleshooting.md)
 
 适用于基于 v4.2.36 的中文定制版。按任务编写，每篇提供操作与验证步骤。英文对照保留完整参数、平台差异与历史说明。

@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-CLIENTS = ("claude-code", "codex", "antigravity")
+CLIENTS = ("claude-code", "codex", "antigravity", "gemini-mac")
 
 
 def mark(root, host, action):

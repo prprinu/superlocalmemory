@@ -1,5 +1,7 @@
 # SuperLocalMemory 中文定制版
 
+[Gemini 桌面版接入指南（Mac · 本地 MCP）](docs/zh-CN/gemini-mac.md)
+
 **在 Codex、Claude Code 和 Antigravity 之间继续同一个项目。** 按工作目录隔离记忆，按客户端浏览本机对话，在原文旁生成接力提示。
 
 [中文使用手册](docs/zh-CN/README.md) · [中文 Wiki](https://github.com/prprinu/superlocalmemory/wiki) · [安装与接入](SETUP_FOR_AGENTS.md) · [故障排查](SUPPORT.md) · [参与贡献](CONTRIBUTING.md) · [English](README.en.md)
