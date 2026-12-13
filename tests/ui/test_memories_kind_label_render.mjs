@@ -44,8 +44,10 @@ describe('od-memories.js — Kind column and chip bar', function () {
             pending.push(url);
             return p;
         };
+        h.window.loadProfiles = async () => {};
         evalModule(h.window, 'od-memories.js');
         h.window.odRenderMemories(h.document.getElementById('root'));
+        h.document.querySelector('[data-tab="all"]').click();
         await flushPromises();
 
         const text = h.document.getElementById('root').textContent;
@@ -68,8 +70,10 @@ describe('od-memories.js — Kind column and chip bar', function () {
             }
             return Promise.resolve(response({ memories: [], total: 0, limit: 50, offset: 0 }));
         };
+        h.window.loadProfiles = async () => {};
         evalModule(h.window, 'od-memories.js');
         h.window.odRenderMemories(h.document.getElementById('root'));
+        h.document.querySelector('[data-tab="all"]').click();
         await flushPromises();
 
         const chips = Array.from(
