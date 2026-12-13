@@ -17,7 +17,12 @@ test('handoff buttons use the displayed project, archive binding or no memory fo
     const tree=p.get('sidebar')==='true';
     const data=url==='/api/profiles'?{active_profile:'alpha',profiles:[{name:'alpha'}]}:
       p.has('key')?{archiveProfile:'beta',folder:tree?'/B 项目':'/A',progress:[1],
-        messages:[{role:'user',text:'question'},{role:'assistant',text:'transient'},{role:'assistant',text:'final answer'}]}:
+        messages:[{role:'user',text:'original goal'},{role:'assistant',text:'transient'},
+          {role:'assistant',text:'first reply'},{role:'system',text:'hidden note'},
+          {role:'user',text:'second'},{role:'assistant',text:'second reply'},
+          {role:'user',text:'third'},{role:'assistant',text:'third reply'},
+          {role:'user',text:'fourth'},{role:'assistant',text:'final answer'},
+          {role:'user',text:'可以换配色吗？'},{role:'user',text:'请先回到换配色之前'}]}:
       tree?{groups:[{name:'folder',items:[chat]}]}:{chats:[chat]};
     return {ok:true,json:async()=>data};
   };
@@ -33,7 +38,10 @@ test('handoff buttons use the displayed project, archive binding or no memory fo
     button('接力提示').click();
     button('复制接力提示').click();
     assert.match(copied,/final answer/);
-    assert.doesNotMatch(copied,/transient/);
+    assert.doesNotMatch(copied,/transient|hidden note|此轮尚无最终回复/);
+    assert.match(copied,/second reply[^]*final answer[^]*可以换配色吗？[^]*请先回到换配色之前/);
+    assert.match(copied,/尚未记录最终回复/);
+    assert.equal(copied.includes('original goal'), !id);
     if(!id){
       assert.doesNotMatch(copied,/profile_id|remember|recall|alpha|beta/);
       assert.equal(button('复制交班指令'),undefined);
