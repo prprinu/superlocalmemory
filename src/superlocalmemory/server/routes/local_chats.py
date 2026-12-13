@@ -164,10 +164,18 @@ def project_labels(request):
         return {}
     try:
         entries = json.loads((Path(root) / "state/local-chats/project-sources.json").read_text())
-        return {
+        from superlocalmemory.infra.client_activity import project_participants
+        from superlocalmemory.infra.data_root import canonical_data_root
+
+        labels = {
             k: {"appLabel": v["label"], "sources": v["sources"], "testOnly": v.get("testOnly", False)}
             for k, v in entries.items()
         }
+        for pid, clients in project_participants(canonical_data_root()).items():
+            label = labels.setdefault(pid, {"sources": []})
+            label["memoryOnlySources"] = sorted(clients.difference(label["sources"]))
+            label["sources"] = sorted(clients.union(label["sources"]))
+        return labels
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return {}
 

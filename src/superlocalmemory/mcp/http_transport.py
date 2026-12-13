@@ -222,7 +222,12 @@ class SLMFastMCP(MCPServer):
                 mark(*client, "read")
             elif name in {"remember", "update_memory", "forget"}:
                 mark(*client, "write")
-        return await super().call_tool(name, arguments, context)
+        result = await super().call_tool(name, arguments, context)
+        if client and name == "remember":
+            from superlocalmemory.infra.client_activity import record_remember_result
+
+            record_remember_result(*client, arguments, result)
+        return result
 
     async def run_stdio_async(self) -> None:
         from superlocalmemory.mcp.local_lifecycle import run_stdio

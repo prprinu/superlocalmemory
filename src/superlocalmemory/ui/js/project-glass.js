@@ -106,7 +106,8 @@
       if (threads.length) groups.set('Antigravity', [
         ...(groups.get('Antigravity') || []).filter(r=>r.option.dataset.view!=='loose'),...threads
       ]);
-      const names = ['Codex','Claude Code','Antigravity','多个客户端','其他项目','系统'];
+      const names = [...groups.keys()];
+      if (folders.length && !groups.has('Claude Code')) names.push('Claude Code');
       for (const name of names) {
         const tree = name==='Claude Code' && folders.length;
         const entries = tree ? claudeRows(groups.get(name)||[],query) : (groups.get(name)||[]).filter(r=>(name+' '+r.title).toLowerCase().includes(query));
@@ -124,6 +125,9 @@
           row.setAttribute('role','option');
           row.setAttribute('aria-selected',String(!!option?.selected));
           const caption = make('span','pg-caption',title);
+          if (option?.dataset.memoryOnly) {
+            caption.append(make('small','pg-path',option.dataset.memoryOnly+' 仅有记忆片段'));
+          }
           row.append(caption);
           if (tree && !option) {
             row.classList.add(heading?'pg-folder':'pg-chat');

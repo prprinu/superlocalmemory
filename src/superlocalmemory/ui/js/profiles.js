@@ -13,8 +13,8 @@ function slmProjectLabel(name,profiles) {
 // Depends on: core.js
 
 function fillProjectGroups(select, profiles, active, views) {
-    const order = ['Codex', 'Claude Code', 'Antigravity', '多个客户端', '其他项目', '系统'];
-    const groups = new Map(order.map(label => [label, []]));
+    const clients = ['Codex', 'Claude Code', 'Antigravity', 'Gemini'];
+    const groups = new Map(clients.map(label => [label, []]));
     const visible = profiles.filter(p => !p.testOnly);
     select.replaceChildren();
     if (!visible.some(p => p.name === active)) {
@@ -23,13 +23,17 @@ function fillProjectGroups(select, profiles, active, views) {
         select.append(placeholder);
     }
     for (const p of visible) {
-        const sources = p.sources || [];
-        const group = p.name === 'default' ? '系统' : sources.length > 1 ? '多个客户端'
-            : order.slice(0,3).includes(sources[0]) ? sources[0] : '其他项目';
+        const sources = clients.filter(name => p.sources?.includes(name));
+        const group = p.name === 'default' ? '系统' : sources.join(' + ') || '其他项目';
+        if (!groups.has(group)) groups.set(group, []);
         const label = p.name === 'default' ? '默认空间' : slmProjectLabel(p.name,visible);
-        groups.get(group).push(new Option(label,p.name,false,p.name===active));
+        const option = new Option(label,p.name,false,p.name===active);
+        if (p.memoryOnlySources?.length) option.dataset.memoryOnly = p.memoryOnlySources.join('、');
+        groups.get(group).push(option);
     }
-    for (const [name, options] of groups) {
+    const combined = [...groups.keys()].filter(name => name.includes(' + ')).sort();
+    for (const name of [...combined,...clients,'其他项目','系统']) {
+        const options = groups.get(name) || [];
         options.sort((a,b) => a.text.localeCompare(b.text,'zh-CN'));
         if (views && (name==='Claude Code'||name==='Antigravity')) {
             const shortcut = new Option(name==='Claude Code'?'全部文件夹与子会话':'无文件夹会话','');

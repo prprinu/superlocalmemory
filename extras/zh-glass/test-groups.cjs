@@ -11,8 +11,19 @@ const profiles = [
 window.fillProjectGroups(select, profiles, 'smoke', false);
 assert.equal(select.value, 'smoke');
 assert.equal(select.selectedOptions[0].parentElement.label, 'Codex');
-assert.deepEqual([...select.children].map(g=>g.label), ['Codex','多个客户端','其他项目','系统']);
+assert.deepEqual([...select.children].map(g=>g.label), ['Codex + Claude Code','Codex','其他项目','系统']);
 window.fillProjectGroups(select, profiles, 'test', true);
 assert.equal(select.selectedOptions[0].disabled, true);
 assert.equal(select.querySelector('[value="test"]'), null);
 assert.deepEqual([...select.querySelectorAll('[data-view]')].map(o=>o.dataset.view), ['claude','loose']);
+
+window.fillProjectGroups(select, [
+  {name:'one',sources:['Gemini']},
+  {name:'two',sources:['Gemini','Antigravity','Gemini']},
+  {name:'three',sources:['Antigravity','Gemini']},
+  {name:'four',sources:['Gemini','Claude Code','Codex']}
+], 'two', false);
+assert.equal(select.selectedOptions[0].parentElement.label,'Antigravity + Gemini');
+assert.equal(select.selectedOptions[0].parentElement.children.length,2);
+assert.equal(select.querySelector('[value="one"]').parentElement.label,'Gemini');
+assert.equal(select.querySelector('[value="four"]').parentElement.label,'Codex + Claude Code + Gemini');
