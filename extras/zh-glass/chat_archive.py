@@ -311,7 +311,18 @@ groups = collections.defaultdict(list)
 counts = collections.Counter()
 manifest = {}
 catalog = {}
+binding_file = root / "bindings.json"
+bindings = json.loads(binding_file.read_text()) if binding_file.exists() else {}
 for src, sid, proj, msgs in sessions():
+    # A manual choice follows this client and session only, regardless of title changes.
+    key = hashlib.sha256((src + sid).encode()).hexdigest()
+    bound = bindings.get(key)
+    if bound:
+        chosen = Path(bound["folder"])
+        if chosen.is_absolute() and chosen.is_relative_to(HOME) and profile_id(chosen) == bound["project"]:
+            proj = chosen
+        else:
+            proj = None
     msgs = [m for m in msgs if m[1]]
     if not any(m[0] != "activity" for m in msgs) or proj == TEST_PROJECT:
         continue
@@ -348,12 +359,14 @@ for src, sid, proj, msgs in sessions():
     progress = [i for i, m in enumerate(msgs) if m[0] == "progress"]
     msgs = [("assistant" if role == "progress" else role, c, t) for role, c, t in msgs]
     pid = profile_id(proj) if proj else "unassigned"
-    name = hashlib.sha256((src + sid).encode()).hexdigest() + ".html"
+    name = key + ".html"
     date = dt(msgs[0][2])
     title = next((m[1] for m in msgs if m[0] == "user"), "未命名会话")
     title = " ".join(title.split())
     title = esc(title[:105]) + ("…" if len(title) > 105 else "")
     info = meta.get(sid, {})
+    if bound and proj:
+        info = {**info, "kind": "已绑定项目", "bound": True}
     native = info.get("native", "").strip()
     if native:
         title = esc(native)
@@ -419,7 +432,7 @@ for pid, rows in groups.items():
     folder = Path(rows[0][2]).name
     labels[pid] = (
         folder
-        if any(x["source"] == "Claude Code" for x in entries)
+        if any(x["source"] == "Claude Code" or x.get("bound") for x in entries)
         else (next(iter(names)) if len(names) == 1 else folder)
     )
 with tempfile.NamedTemporaryFile(dir=root, delete=False) as f:

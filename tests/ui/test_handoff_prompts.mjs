@@ -12,11 +12,16 @@ test('handoff buttons use the displayed project, archive binding or no memory fo
   let copied;
   w.navigator.clipboard={writeText:async value=>{copied=value}};
   const chat={key:'demo',source:'Claude Code',title:'Testing',count:3,depth:0};
-  w.fetch=async url=>{
+  w.confirm=()=>true;
+  w.fetch=async (url,opts)=>{
+    if(url==='/api/local-chat/bind'){
+      assert.deepEqual(JSON.parse(opts.body),{key:'demo',folder:'/new project'});
+      return {ok:true,json:async()=>({folder:'/new project',profile_id:'bound-id'})};
+    }
     const p=new URL(url,'http://localhost').searchParams;
     const tree=p.get('sidebar')==='true';
     const data=url==='/api/profiles'?{active_profile:'alpha',profiles:[{name:'alpha'}]}:
-      p.has('key')?{archiveProfile:'beta',folder:tree?'/B 项目':'/A',progress:[1],
+      p.has('key')?{archiveProfile:tree?'beta':p.get('profile'),folder:tree?'/B 项目':'/A',progress:[1],
         messages:[{role:'user',text:'original goal'},{role:'assistant',text:'transient'},
           {role:'assistant',text:'first reply'},{role:'system',text:'hidden note'},
           {role:'user',text:'second'},{role:'assistant',text:'second reply'},
@@ -45,6 +50,14 @@ test('handoff buttons use the displayed project, archive binding or no memory fo
     if(!id){
       assert.doesNotMatch(copied,/profile_id|remember|recall|alpha|beta/);
       assert.equal(button('复制交班指令'),undefined);
+      d.querySelector('[aria-label="项目文件夹的绝对路径"]').value='/new project';
+      button('绑定项目').click();await wait();
+      button('复制接力提示').click();
+      assert.equal(copied.match(/"profile_id": "bound-id"/g).length,2);
+      assert.equal(copied.match(/"project": "\/new project"/g).length,2);
+      assert.doesNotMatch(copied,/alpha|beta/);
+      assert.match(copied,/"include_unknown": false/);
+      assert.equal(button('绑定项目'),undefined);
       continue;
     }
     const [read,save]=[...copied.matchAll(/^\{\n[^]*?^\}/gm)].map(m=>JSON.parse(m[0]));

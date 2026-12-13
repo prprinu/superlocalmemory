@@ -313,8 +313,8 @@
       tools.append(brand,mode,relay,btn('末尾 ↓',()=>body.lastChild.scrollIntoView({block:'end'})),btn('收起',()=>{details.open=false;details.scrollIntoView({block:'nearest'})}));
       const msgs=result.messages,progress=new Set(result.progress||[]),steps=result.steps||{};
       const box=node('textarea','');box.setAttribute('aria-label','接力提示内容');
-      const scopeId=sidebar?result.archiveProfile:project;
-      const folder=loose?'':result.folder;
+      const scopeId=result.archiveProfile || (!sidebar && !loose ? project : '');
+      const folder=loose && !result.justBound ? '' : result.folder;
       const scoped=typeof folder==='string' && folder.startsWith('/') && !!scopeId;
       // Keep pending follow-ups with the preceding exchange, even across system messages.
       const dialogue=msgs.filter((m,i)=>!progress.has(i) &&
@@ -333,8 +333,8 @@
         '【历史对话结束】',pending?'末尾有尚未记录最终回复的请求。请结合前文说明它指向哪个步骤、已知状态和仍需核实的信息，不要假定操作已完成。':'',
         '请以我在下方补充的任务为准。未指定新任务时，先说明目前进度和建议的下一步。'].filter(Boolean).join('\n\n');
       const target=['【项目】','项目目录 '+JSON.stringify(folder),'MCP 服务器 superlocalmemory','profile_id '+scopeId,
-        '只使用此项目的个人记忆。不要切换到默认、全局、共享或其他项目。'].join('\n');
-      const recallArgs={profile_id:scopeId,project:folder,project_strict:true,include_global:false,include_shared:false,depth:2,limit:20,
+        '每次调用都必须显式传入上述 profile_id，仅使用个人记忆。禁止使用当前活动库、默认库、全局或共享范围。不得调用 switch_profile 或不支持指定项目的工具。如果无法限定范围，请停止读写并告知我。'].join('\n');
+      const recallArgs={profile_id:scopeId,project:folder,project_strict:true,include_unknown:false,include_global:false,include_shared:false,depth:2,limit:20,
         query:'项目接力 '+(chat.title||'')+' 项目背景、近期进度、技术决策、用户偏好、未完成任务和测试结果'};
       const saveArgs={profile_id:scopeId,project:folder,scope:'personal',kind:'status',
         content:'<替换为实际目标、已完成工作、改动路径、关键决策、测试结果、未解决的问题和下一步>'};
@@ -353,7 +353,7 @@
           '请为下一位助手保存本次工作进度。',target,verify,
           '确认目录后更新 .agent/HANDOFF.md，保留重要信息，记录目标、分支、进度、改动文件、测试结果、运行中的进程和下一步。不要写凭据，不要提交或重置改动。',
           save,'分别报告文件更新和记忆保存结果，然后停止修改。'].join('\n\n')));
-        handoff.append(node('b','① 当前客户端保存进度'),checkpoint,node('div','② 复制给下一位助手，按项目检索记忆并在关键阶段保存进度。'));
+        handoff.append(node('b','① 当前客户端保存进度'),checkpoint,node('div','使用 Gemini 时，在输入框键入 @superlocalmemory 并从列表选中，再粘贴提示。'),node('div','② 复制给下一位助手，按项目检索记忆并在关键阶段保存进度。'));
       }else{
         box.value=['请接手 '+source+' 会话「'+(chat.title||'未命名会话')+'」。',
           '请根据完整问答梳理原目标、已完成的操作、最近一次确认可用的状态，以及最后的请求。遇到“之前”“这句话”等指代，请引用对应原话并说明先后顺序。若有多个可能的时间点，先向我确认。',
@@ -425,6 +425,34 @@
         const path=node('span',result.folder,'user-select:all;overflow-wrap:anywhere;flex:1;min-width:140px');
         const copyPath=btn('复制目录',()=>copy(copyPath,result.folder));
         locationRow.append(node('b','项目目录'),path,copyPath);
+      }
+      if(!scoped && (loose || sidebar) && !result.archiveProfile){
+        const input=node('input','', 'flex:1;min-width:180px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--soft);color:inherit');
+        input.placeholder='粘贴项目文件夹的绝对路径';
+        input.setAttribute('aria-label','项目文件夹的绝对路径');
+        const status=node('span','仅绑定此会话，自动创建或复用项目记忆库。');
+        status.setAttribute('role','status');
+        const bind=btn('绑定项目',async()=>{
+          const path=input.value.trim();
+          if(!path.startsWith('/')){status.textContent='请输入以 / 开头的完整目录。';return;}
+          if(!window.confirm('将「'+chat.title+'」绑定到以下目录并使用其独立记忆库？\n'+path))return;
+          bind.disabled=input.disabled=true;status.textContent='正在绑定并同步会话…';
+          try{
+            const response=await fetch('/api/local-chat/bind',{method:'POST',
+              headers:{'Content-Type':'application/json','X-Local-Chat':'bind','X-Install-Token':await _getMutToken(),'X-SLM-Channel':'dashboard'},
+              body:JSON.stringify({key:chat.key,folder:path})});
+            const data=await response.json();
+            if(!response.ok || !data.profile_id || !data.folder)throw Error(data.detail||'请检查项目路径并重试。');
+            if(!body.isConnected)return;
+            renderMessages(item,{...result,folder:data.folder,archiveProfile:data.profile_id,justBound:true});
+            await loadProfiles();
+          }catch(err){status.textContent=err.message;bind.disabled=input.disabled=false;}
+        });
+        locationRow.append(input,bind,status);
+      }
+      if(result.justBound){
+        locationRow.append(node('b','绑定成功 · 下次请从项目列表打开此会话'));
+        handoff.hidden=false;
       }
       body.append(tools,locationRow,handoff,stream,btn('↑ 回到会话开头',()=>details.scrollIntoView({block:'start'})));
       draw();item.loaded=true;

@@ -140,6 +140,7 @@ _EXACT: dict[str, Rule] = {
     **{path: Rule(Permission.MANAGE, "active") for path in (
         "/api/evolution/run", "/api/evolution/approve", "/api/evolution/rollback",
     )},
+    "/api/local-chat/bind": Rule(Permission.MANAGE, "global"),
     "/api/profiles/create": Rule(Permission.MANAGE, "any"),
     # Writes into the active workspace that name no workspace of their own.
     "/observe": _WRITE_ACTIVE,
